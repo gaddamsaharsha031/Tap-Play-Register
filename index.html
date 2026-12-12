@@ -314,6 +314,8 @@
   <div class="modal">
     <h2 id="productModalTitle">✨ New Item</h2>
     <div class="sub" id="productModalSub">Give it a name and a price</div>
+    <label for="barcodeInput">Barcode # (optional)</label>
+    <input id="barcodeInput" type="text" inputmode="numeric" placeholder="Type barcode number…" autocomplete="off">
     <label>Emoji</label>
     <div class="emoji-row" id="emojiRow"></div>
     <label for="productNameInput">Product Name</label>
@@ -609,6 +611,7 @@
     emojiRow.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
     $('productNameInput').value=prefill?prefill.name:'';
     $('productPriceInput').value=prefill&&prefill.price?prefill.price.toFixed(2):'';
+    $('barcodeInput').value=prefill?prefill.code:'';
     $('productNameInput').classList.remove('err'); $('productPriceInput').classList.remove('err');
     $('productModal').classList.add('show');
     setTimeout(()=>$('productNameInput').focus(),80);
@@ -635,6 +638,21 @@
     closeProductModal(); renderCart();
     toast('🛒 '+name+' added!');
   });
+  $('barcodeInput').addEventListener('input',()=>{
+    const code=$('barcodeInput').value.trim();
+    if(!code){ pendingBarcode=null; return; }
+    pendingBarcode=code;
+    const known=barcodeMap[code];
+    if(known){
+      sfx.scan(); vibrate(40);
+      $('productNameInput').value=known.name;
+      $('productPriceInput').value=known.price.toFixed(2);
+      selectedEmoji=known.emoji||'🛍️';
+      emojiRow.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.emoji===selectedEmoji));
+      toast('🔊 '+known.name+' — '+money(known.price));
+    }
+  });
+  $('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('productNameInput').focus();});
   $('productNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addProductBtn').click();});
   $('productPriceInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addProductBtn').click();});
   $('manualFab').addEventListener('click',()=>{sfx.tap();openProductModal(null);});
