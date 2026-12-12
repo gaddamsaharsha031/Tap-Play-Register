@@ -8,9 +8,9 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
   :root{
-    --primary:#4f7cff; --primary-dark:#3558d6; --green:#22c55e; --green-dark:#15803d;
-    --ink:#1c2333; --muted:#8a93a8; --card:#ffffff; --bg:#f2f5fc;
-    --radius:20px; --shadow:0 8px 24px rgba(30,40,80,.10);
+    --primary:#6b8cff; --primary-dark:#3558d6; --green:#22c55e; --green-dark:#15803d;
+    --ink:#f2f5fc; --muted:#9aa5bd; --card:#161b26; --bg:#0b0f1a;
+    --radius:20px; --shadow:0 8px 24px rgba(0,0,0,.45);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;}
@@ -71,21 +71,21 @@
   #cartList{list-style:none;}
   .cart-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);animation:popIn .25s ease;}
   @keyframes popIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
-  .cart-emoji{font-size:1.8rem;width:48px;height:48px;border-radius:14px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .cart-emoji{font-size:1.8rem;width:48px;height:48px;border-radius:14px;background:#1e2637;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .cart-info{flex:1;min-width:0;}
   .cart-name{font-weight:800;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cart-unit{font-size:.8rem;color:var(--muted);}
-  .qty-stepper{display:flex;align-items:center;gap:4px;background:#eef1f8;border-radius:12px;padding:4px;}
-  .qty-stepper button{width:34px;height:34px;border-radius:9px;background:#fff;font-size:1.1rem;font-weight:800;color:var(--primary);box-shadow:0 2px 4px rgba(0,0,0,.08);}
+  .qty-stepper{display:flex;align-items:center;gap:4px;background:#1e2637;border-radius:12px;padding:4px;}
+  .qty-stepper button{width:34px;height:34px;border-radius:9px;background:#2a3350;font-size:1.1rem;font-weight:800;color:var(--primary);box-shadow:0 2px 4px rgba(0,0,0,.3);}
   .qty-stepper button:active{transform:scale(.9);}
   .qty-num{min-width:26px;text-align:center;font-weight:800;font-size:1rem;}
   .cart-price{font-weight:900;color:var(--primary);font-size:1.05rem;min-width:64px;text-align:right;}
   .del-btn{background:#ffe9e9;color:#e04848;width:36px;height:36px;border-radius:11px;font-size:1rem;font-weight:800;flex-shrink:0;}
   .del-btn:active{transform:scale(.88);}
 
-  #totalBar{position:sticky;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:3px solid var(--primary);padding:14px 18px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.08);z-index:30;}
+  #totalBar{position:sticky;bottom:0;background:rgba(11,15,26,.94);backdrop-filter:blur(10px);border-top:3px solid var(--primary);padding:14px 18px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.5);z-index:30;}
   #totalLabel{font-size:1rem;color:var(--muted);font-weight:700;}
-  #totalAmount{font-size:1.7rem;font-weight:900;color:var(--primary);}
+  #totalAmount{font-size:1.7rem;font-weight:900;color:#fff;}
   #totalAmount.bump{animation:bump .3s ease;}
   @keyframes bump{40%{transform:scale(1.15)}}
 
@@ -103,25 +103,25 @@
   .modal-overlay{position:fixed;inset:0;background:rgba(12,16,32,.65);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;animation:fadeIn .2s ease;}
   .modal-overlay.show{display:flex;}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-  .modal{background:#fff;border-radius:26px;width:100%;max-width:460px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.35);max-height:92vh;overflow-y:auto;animation:modalIn .3s cubic-bezier(.2,1.4,.4,1);}
+  .modal{background:var(--card);border:1px solid #232c44;border-radius:26px;width:100%;max-width:460px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-height:92vh;overflow-y:auto;animation:modalIn .3s cubic-bezier(.2,1.4,.4,1);}
   @keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
   .modal h2{font-size:1.35rem;margin-bottom:6px;text-align:center;}
   .modal .sub{color:var(--muted);font-size:.9rem;text-align:center;margin-bottom:10px;}
   .modal label{display:block;font-weight:800;margin:14px 0 6px;font-size:.92rem;}
-  .modal input{width:100%;padding:15px 16px;font-size:1.15rem;border:2.5px solid #dfe5f2;border-radius:14px;background:#f8faff;}
-  .modal input:focus{outline:none;border-color:var(--primary);background:#fff;}
+  .modal input{width:100%;padding:15px 16px;font-size:1.15rem;border:2.5px solid #2a3350;border-radius:14px;background:#0f1420;color:var(--ink);}
+  .modal input:focus{outline:none;border-color:var(--primary);background:#131a2c;}
   .modal input.err{border-color:#e04848;animation:shake .3s;}
   @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .modal .modal-actions{display:flex;gap:10px;margin-top:22px;}
   .modal .modal-actions .btn{flex:1;}
 
   .emoji-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
-  .emoji-row button{width:44px;height:44px;font-size:1.5rem;border-radius:12px;background:#f0f4ff;border:2px solid transparent;}
-  .emoji-row button.sel{border-color:var(--primary);background:#e3ebff;transform:scale(1.1);}
+  .emoji-row button{width:44px;height:44px;font-size:1.5rem;border-radius:12px;background:#1e2637;border:2px solid transparent;}
+  .emoji-row button.sel{border-color:var(--primary);background:#2b3a5e;transform:scale(1.1);}
 
   #pricePad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
-  #pricePad button{padding:12px;font-size:1.15rem;font-weight:800;background:#f0f4ff;color:var(--ink);border-radius:12px;}
-  #pricePad button:active{background:#dbe6ff;transform:scale(.95);}
+  #pricePad button{padding:12px;font-size:1.15rem;font-weight:800;background:#1e2637;color:var(--ink);border-radius:12px;}
+  #pricePad button:active{background:#2b3a5e;transform:scale(.95);}
 
   /* ============ QR OVERLAY ============ */
   #qrOverlay .modal{text-align:center;}
@@ -143,9 +143,9 @@
   }
 
   /* ============ CUSTOMER ============ */
-  #customer{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#f2f5fc,#e4ecff);}
+  #customer{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#0b0f1a,#141b33);}
   #customer.show{display:flex;}
-  .pay-card{background:#fff;border-radius:28px;box-shadow:0 16px 50px rgba(30,40,80,.18);padding:36px 30px;width:100%;max-width:430px;animation:modalIn .4s cubic-bezier(.2,1.4,.4,1);}
+  .pay-card{background:var(--card);border:1px solid #232c44;border-radius:28px;box-shadow:0 16px 50px rgba(0,0,0,.5);padding:36px 30px;width:100%;max-width:430px;animation:modalIn .4s cubic-bezier(.2,1.4,.4,1);}
   .pay-card .shop-badge{display:inline-block;background:linear-gradient(135deg,#4f7cff,#7b5cff);color:#fff;font-weight:800;padding:6px 16px;border-radius:999px;font-size:.9rem;margin-bottom:14px;}
   .pay-card .shop-name{font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:4px;}
   .pay-card .amount-label{color:var(--muted);font-size:.95rem;font-weight:600;}
@@ -163,12 +163,12 @@
   @keyframes draw{to{stroke-dashoffset:0}}
   #receiptTitle{font-size:1.7rem;font-weight:900;margin-bottom:6px;}
   #receiptTotal{font-size:1.9rem;font-weight:900;color:var(--green);margin-bottom:20px;}
-  #receiptList{background:#fff;border-radius:18px;padding:6px 20px;text-align:left;box-shadow:var(--shadow);margin-bottom:24px;max-height:40vh;overflow-y:auto;}
-  .receipt-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1.5px dashed #e3e8f2;font-size:1rem;animation:popIn .3s ease backwards;}
+  #receiptList{background:var(--card);border:1px solid #232c44;border-radius:18px;padding:6px 20px;text-align:left;box-shadow:var(--shadow);margin-bottom:24px;max-height:40vh;overflow-y:auto;}
+  .receipt-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1.5px dashed #2a3350;font-size:1rem;animation:popIn .3s ease backwards;}
   .receipt-row:last-child{border-bottom:none;}
   .receipt-row .r-price{font-weight:800;white-space:nowrap;}
   .receipt-row .r-qty{color:var(--muted);font-size:.85rem;}
-  .receipt-footer{border-top:3px solid var(--ink);margin-top:6px;padding-top:12px;display:flex;justify-content:space-between;font-weight:900;font-size:1.1rem;}
+  .receipt-footer{border-top:3px solid var(--ink);margin-top:6px;padding-top:12px;display:flex;justify-content:space-between;font-weight:900;font-size:1.1rem;color:#fff;}
   .done-btn{background:var(--primary);color:#fff;padding:15px 34px;border-radius:16px;font-size:1.1rem;font-weight:800;box-shadow:0 5px 0 var(--primary-dark);}
   .done-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--primary-dark);}
 
@@ -183,12 +183,44 @@
     .subtitle{min-width:140px;font-size:.85rem;}
     .fab{padding:14px 18px;font-size:1rem;}
   }
+
+  /* ============ BRAND LOGO ============ */
+  .brand-logo{display:inline-block;vertical-align:middle;flex-shrink:0;}
+  header .brand-logo{width:36px;height:36px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3));}
+  #splash .logo{width:104px;height:104px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.4));animation:bounce 1s ease infinite;}
 </style>
 </head>
 <body>
 
+<!-- Shared logo gradient defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="blg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8cff"/>
+      <stop offset=".55" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#d946ef"/>
+    </linearGradient>
+  </defs>
+</svg>
+
 <div id="splash">
-  <div class="logo">🛒</div>
+  <div class="logo">
+    <svg class="brand-logo" viewBox="0 0 64 64" width="104" height="104">
+      <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#blg)"/>
+      <rect x="3" y="3" width="58" height="58" rx="17" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+      <g fill="#fff">
+        <path d="M15 19h7l2.2-6.5h15.6L42 19h7v5H15z"/>
+        <path d="M17.5 26h29l-2.8 15.5a4.5 4.5 0 0 1-4.5 3.8h-14.4a4.5 4.5 0 0 1-4.5-3.8L17.5 26z"/>
+        <circle cx="26" cy="49" r="4.2"/>
+        <circle cx="38" cy="49" r="4.2"/>
+      </g>
+      <g fill="url(#blg)">
+        <rect x="24" y="31" width="3.4" height="9" rx="1"/>
+        <rect x="29.8" y="31" width="3.4" height="9" rx="1"/>
+        <rect x="35.6" y="31" width="3.4" height="9" rx="1"/>
+      </g>
+    </svg>
+  </div>
   <h1>Tap &amp; Play Register</h1>
   <p>Open a pretend shop and start scanning!</p>
 </div>
@@ -197,7 +229,7 @@
 <div id="cashier">
   <header>
     <div>
-      <h1>🛒 Tap &amp; Play Register</h1>
+      <h1><svg class="brand-logo" viewBox="0 0 64 64" width="36" height="36"><rect x="3" y="3" width="58" height="58" rx="17" fill="url(#blg)"/><rect x="3" y="3" width="58" height="58" rx="17" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/><g fill="#fff"><path d="M15 19h7l2.2-6.5h15.6L42 19h7v5H15z"/><path d="M17.5 26h29l-2.8 15.5a4.5 4.5 0 0 1-4.5 3.8h-14.4a4.5 4.5 0 0 1-4.5-3.8L17.5 26z"/><circle cx="26" cy="49" r="4.2"/><circle cx="38" cy="49" r="4.2"/></g><g fill="url(#blg)"><rect x="24" y="31" width="3.4" height="9" rx="1"/><rect x="29.8" y="31" width="3.4" height="9" rx="1"/><rect x="35.6" y="31" width="3.4" height="9" rx="1"/></g></svg> Tap &amp; Play Register</h1>
       <input id="shopName" class="subtitle" maxlength="30" placeholder="Tap to name your shop…" aria-label="Shop name">
     </div>
     <div class="header-btns">
@@ -661,7 +693,7 @@
     history.forEach(h=>{
       const d=new Date(h.time);
       const div=document.createElement('div');
-      div.style.cssText='display:flex;justify-content:space-between;align-items:center;background:#f8faff;border-radius:14px;padding:12px 16px;margin-bottom:10px;';
+      div.style.cssText='display:flex;justify-content:space-between;align-items:center;background:#141a28;border:1px solid #232c44;border-radius:14px;padding:12px 16px;margin-bottom:10px;';
       div.innerHTML='<div><div style="font-weight:800;">'+esc(h.shop)+'</div>'+
         '<div style="font-size:.82rem;color:var(--muted);">'+d.toLocaleString()+' · '+h.count+' items</div></div>'+
         '<div style="font-weight:900;color:var(--primary);font-size:1.1rem;">'+money(h.total)+'</div>';
