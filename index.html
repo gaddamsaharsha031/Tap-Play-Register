@@ -712,21 +712,14 @@
   let lastScanCode='',lastScanTime=0;
   function onScanSuccess(decodedText){
     if(!scanning)return;
+    const code=(decodedText||'').trim();
+    if(!code)return;
     const now=Date.now();
-    if(decodedText===lastScanCode&&now-lastScanTime<2500)return;
-    lastScanCode=decodedText;lastScanTime=now;
+    if(code===lastScanCode&&now-lastScanTime<2500)return;
+    lastScanCode=code;lastScanTime=now;
     sfx.scan(); vibrate(60);
-    const known=barcodeMap[decodedText];
-    if(known){
-      const price=Math.round(known.price*100)/100;
-      const existing=cart.find(i=>i.name===known.name&&i.price===price);
-      if(existing){existing.qty++;}
-      else cart.push({name:known.name,price:price,qty:1,emoji:known.emoji||'🛍️'});
-      sfx.add(); vibrate(40); renderCart();
-      toast('🛒 '+known.name+' added!');
-      return;
-    }
-    openProductModal({code:decodedText,name:'',price:0});
+    const known=barcodeMap[code];
+    openProductModal(known?{code:code,name:known.name,price:known.price,emoji:known.emoji}:{code:code,name:'',price:0});
   }
   $('scanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('closeScanner').addEventListener('click',()=>{sfx.tap();stopScanner();});
