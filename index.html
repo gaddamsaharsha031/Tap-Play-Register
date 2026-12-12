@@ -285,7 +285,6 @@
       <div class="amount-due" id="payAmount">$0.00</div>
       <div class="verified-badge">✓ Verified</div>
       <button class="apple-pay-btn" id="applePayBtn"><span class="apple-logo"></span> Pay</button>
-      <a class="skip-link" id="skipLink">Skip to Receipt ›</a>
     </div>
   </div>
 
@@ -504,7 +503,6 @@
       if(oid){ try{ fetch('https://ntfy.sh/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
       setTimeout(showReceipt,800);
     });
-    $('skipLink').addEventListener('click',e=>{e.preventDefault();showReceipt();});
     $('doneBtn').addEventListener('click',()=>{
       $('receiptScreen').style.display='none';
       $('byeScreen').style.display='block';
