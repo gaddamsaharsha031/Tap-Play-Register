@@ -463,6 +463,7 @@
     $('payShopName').textContent=shop;
     $('payAmount').textContent=money(totalAmt);
     $('payScreen').style.display='block';
+    setTimeout(playApplePaySound,500);
 
     (function countUp(){
       const el=$('payAmount'), dur=900, start=performance.now();
@@ -498,7 +499,7 @@
       this.classList.add('paid');
       this.innerHTML='<span class="apple-logo">✓</span> Paid';
       vibrate(50);
-      successChime();
+      playApplePaySound();
       const oid=params.get('oid');
       if(oid){ try{ fetch('https://ntfy.sh/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
       setTimeout(showReceipt,800);
@@ -511,6 +512,28 @@
     });
     $('byeClose').addEventListener('click',()=>{ try{window.close();}catch(e){} toast('You can close this tab now 👋'); });
     return;
+  }
+
+  function playApplePaySound(){
+    try{
+      const c=ac();
+      function note(freq,when){
+        [1,2].forEach(mult=>{
+          const o=c.createOscillator(),g=c.createGain();
+          o.connect(g);g.connect(c.destination);
+          o.type='sine';
+          o.frequency.value=freq*mult;
+          const t=c.currentTime+when;
+          const vol=mult===1?0.25:0.05;
+          g.gain.setValueAtTime(0.0001,t);
+          g.gain.exponentialRampToValueAtTime(vol,t+0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001,t+0.355);
+          o.start(t);o.stop(t+0.4);
+        });
+      }
+      note(659.25,0);
+      note(987.77,0.110);
+    }catch(e){}
   }
 
   function successChime(){
