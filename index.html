@@ -57,8 +57,6 @@
   #reader video{width:100%;border-radius:0 0 22px 22px;display:block;}
   #reader img[alt="Info icon"]{display:none!important;}
   #reader__scan_region{border-radius:0 0 22px 22px;overflow:hidden;}
-  .scanline{position:absolute;left:8%;right:8%;height:3px;background:linear-gradient(90deg,transparent,#4f7cff,transparent);box-shadow:0 0 12px #4f7cff;animation:scanMove 2.2s ease-in-out infinite;pointer-events:none;z-index:5;}
-  @keyframes scanMove{0%,100%{top:20%}50%{top:75%}}
   #scannerControls{display:flex;gap:10px;padding:12px 14px;background:#161b26;}
   #scannerControls .btn{flex:1;}
 
@@ -248,9 +246,7 @@
         <span class="title">📷 Scan a barcode</span>
         <button id="closeScanner" class="btn btn-secondary btn-small">✕</button>
       </div>
-      <div id="reader">
-        <div class="scanline"></div>
-      </div>
+      <div id="reader"></div>
       <div id="scannerControls">
         <button id="flipCamera" class="btn btn-secondary">🔄 Flip Camera</button>
         <button id="torchBtn" class="btn btn-secondary" style="display:none;">🔦 Torch</button>
@@ -698,7 +694,7 @@
     scanner=new Html5Qrcode('reader');
     const F=Html5QrcodeSupportedFormats;
     const formats=[F.QR_CODE,F.CODE_128,F.CODE_39,F.CODE_93,F.CODABAR,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.ITF,F.DATA_MATRIX,F.PDF_417];
-    const config={fps:10,qrbox:{width:320,height:110},formatsToSupport:formats,aspectRatio:1.0};
+    const config={fps:10,qrbox:(w,h)=>({width:Math.floor(w-8),height:Math.floor(h-8)}),formatsToSupport:formats};
     scanner.start({facingMode:currentFacing},config,onScanSuccess,()=>{})
       .then(()=>{ scanning=true; sfx.tap(); $('torchBtn').style.display='inline-block'; })
       .catch(err=>{
@@ -713,11 +709,24 @@
     $('scannerPanel').classList.remove('open');
     $('torchBtn').style.display='none';
   }
+  let lastScanCode='',lastScanTime=0;
   function onScanSuccess(decodedText){
     if(!scanning)return;
+    const now=Date.now();
+    if(decodedText===lastScanCode&&now-lastScanTime<2500)return;
+    lastScanCode=decodedText;lastScanTime=now;
     sfx.scan(); vibrate(60);
     const known=barcodeMap[decodedText];
-    openProductModal(known?{code:decodedText,name:known.name,price:known.price,emoji:known.emoji}:{code:decodedText,name:'',price:0});
+    if(known){
+      const price=Math.round(known.price*100)/100;
+      const existing=cart.find(i=>i.name===known.name&&i.price===price);
+      if(existing){existing.qty++;}
+      else cart.push({name:known.name,price:price,qty:1,emoji:known.emoji||'🛍️'});
+      sfx.add(); vibrate(40); renderCart();
+      toast('🛒 '+known.name+' added!');
+      return;
+    }
+    openProductModal({code:decodedText,name:'',price:0});
   }
   $('scanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('closeScanner').addEventListener('click',()=>{sfx.tap();stopScanner();});
