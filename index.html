@@ -253,13 +253,12 @@
       <div id="scannerControls">
         <button id="flipCamera" class="btn btn-secondary">🔄 Flip Camera</button>
         <button id="torchBtn" class="btn btn-secondary" style="display:none;">🔦 Torch</button>
-        <button id="manualAddBtn" class="btn btn-primary">➕ No Barcode</button>
       </div>
     </div>
 
     <div id="emptyState">
       <div class="t1">Your shop is open!</div>
-      <div class="t2">Tap 📷 Barcode to scan items,<br>or ➕ to add one by hand.</div>
+      <div class="t2">Tap No Barcode to add items,<br>or 📷 Barcode to scan.</div>
     </div>
 
     <ul id="cartList"></ul>
@@ -270,7 +269,8 @@
     <span id="totalAmount">$0.00</span>
   </div>
 
-  <button id="scanBtn" class="fab pulse">📷 Barcode</button>
+  <button id="scanBtn" class="fab pulse" style="left:16px;right:auto;bottom:calc(156px + env(safe-area-inset-bottom));">📷 Barcode</button>
+  <button id="manualFab" class="fab" style="right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:#fff;color:var(--primary);box-shadow:0 6px 0 #c9d4ff;">No Barcode</button>
   <button id="confirmBtn" class="fab">✅ Confirm Order</button>
 </div>
 
@@ -617,7 +617,7 @@
   });
   $('productNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addProductBtn').click();});
   $('productPriceInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addProductBtn').click();});
-  $('manualAddBtn').addEventListener('click',()=>{sfx.tap();openProductModal(null);});
+  $('manualFab').addEventListener('click',()=>{sfx.tap();openProductModal(null);});
 
   /* ---------- Scanner ---------- */
   let scanner=null, scanning=false, currentFacing='user';
