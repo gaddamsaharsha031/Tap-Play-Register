@@ -719,7 +719,27 @@
     lastScanCode=code;lastScanTime=now;
     sfx.scan(); vibrate(60);
     const known=barcodeMap[code];
-    openProductModal(known?{code:code,name:known.name,price:known.price,emoji:known.emoji}:{code:code,name:'',price:0});
+    if(known){
+      openProductModal({code:code,name:known.name,price:known.price,emoji:known.emoji});
+      return;
+    }
+    openProductModal({code:code,name:'',price:0});
+    lookupProductName(code).then(n=>{
+      if(n&&$('productModal').classList.contains('show')&&$('barcodeInput').value.trim()===code){
+        $('productNameInput').value=n;
+        $('productNameInput').classList.remove('err');
+        toast('🔍 Found: '+n+' — just add the price');
+      }
+    });
+  }
+
+  async function lookupProductName(code){
+    try{
+      const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(code)+'.json?fields=product_name');
+      const j=await r.json();
+      if(j.status===1&&j.product&&j.product.product_name) return j.product.product_name.trim();
+    }catch(e){}
+    return null;
   }
   $('scanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('closeScanner').addEventListener('click',()=>{sfx.tap();stopScanner();});
