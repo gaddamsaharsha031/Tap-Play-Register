@@ -18,7 +18,7 @@
   input{font-family:inherit;}
 
   /* ============ SPLASH ============ */
-  #splash{position:fixed;inset:0;background:linear-gradient(160deg,#4f7cff,#7b5cff 55%,#b45cff);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;color:#fff;transition:opacity .5s,visibility .5s;}
+  #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;color:#fff;transition:opacity .5s,visibility .5s;}
   #splash.hide{opacity:0;visibility:hidden;}
   #splash .logo{font-size:4.5rem;animation:bounce 1s ease infinite;}
   #splash h1{font-size:2rem;margin-top:10px;letter-spacing:.5px;}
@@ -27,7 +27,7 @@
 
   /* ============ CASHIER ============ */
   #cashier{min-height:100vh;display:flex;flex-direction:column;}
-  header{background:linear-gradient(135deg,#4f7cff,#7b5cff);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 18px rgba(79,124,255,.35);position:sticky;top:0;z-index:40;}
+  header{background:#0d1117;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #232c44;position:sticky;top:0;z-index:40;}
   header h1{font-size:1.45rem;letter-spacing:.4px;display:flex;align-items:center;gap:8px;}
   .subtitle{background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.6);border-radius:12px;padding:6px 14px;font-size:.95rem;min-width:170px;max-width:260px;text-align:center;color:#fff;}
   .subtitle:focus{outline:2px solid #fff;background:rgba(255,255,255,.32);}
@@ -196,9 +196,9 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="blg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5b8cff"/>
-      <stop offset=".55" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#d946ef"/>
+      <stop offset="0" stop-color="#14171f"/>
+      <stop offset=".55" stop-color="#1c2233"/>
+      <stop offset="1" stop-color="#0d1017"/>
     </linearGradient>
   </defs>
 </svg>
@@ -256,7 +256,6 @@
     </div>
 
     <div id="emptyState">
-      <div class="big-icon">🧸</div>
       <div class="t1">Your shop is open!</div>
       <div class="t2">Tap 📷 Barcode to scan items,<br>or ➕ to add one by hand.</div>
     </div>
