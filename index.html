@@ -724,22 +724,29 @@
       return;
     }
     openProductModal({code:code,name:'',price:0});
-    lookupProductName(code).then(n=>{
-      if(n&&$('productModal').classList.contains('show')&&$('barcodeInput').value.trim()===code){
-        $('productNameInput').value=n;
-        $('productNameInput').classList.remove('err');
-        toast('🔍 Found: '+n+' — just add the price');
+    lookupProduct(code).then(p=>{
+      if(p&&(p.name||p.price)&&$('productModal').classList.contains('show')&&$('barcodeInput').value.trim()===code){
+        if(p.name){ $('productNameInput').value=p.name; $('productNameInput').classList.remove('err'); }
+        if(p.price){ $('productPriceInput').value=p.price.toFixed(2); $('productPriceInput').classList.remove('err'); }
+        if(p.name||p.price) toast('🔍 Auto-filled: '+(p.name||'item')+(p.price?' — $'+p.price.toFixed(2):'')+' (check & tap Add)');
       }
     });
   }
 
-  async function lookupProductName(code){
+  async function lookupProduct(code){
+    const out={name:null,price:null};
     try{
       const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(code)+'.json?fields=product_name');
       const j=await r.json();
-      if(j.status===1&&j.product&&j.product.product_name) return j.product.product_name.trim();
+      if(j.status===1&&j.product&&j.product.product_name) out.name=j.product.product_name.trim();
     }catch(e){}
-    return null;
+    try{
+      const r2=await fetch('https://prices.openfoodfacts.org/api/v1/prices?product_code='+encodeURIComponent(code)+'&size=5&order_by=-date');
+      const j2=await r2.json();
+      const items=(j2.items||[]).filter(i=>i.currency==='USD'&&i.price>0);
+      if(items.length) out.price=items[0].price;
+    }catch(e){}
+    return out;
   }
   $('scanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('closeScanner').addEventListener('click',()=>{sfx.tap();stopScanner();});
