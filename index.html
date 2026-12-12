@@ -156,6 +156,7 @@
   .apple-pay-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #222;}
   .apple-pay-btn .apple-logo{font-size:1.5rem;}
   .apple-pay-btn.paid{background:var(--green);box-shadow:0 6px 0 var(--green-dark);pointer-events:none;}
+  .verified-badge{display:inline-flex;align-items:center;gap:6px;background:#0f2e1c;border:1.5px solid #22c55e;color:#4ade80;font-weight:800;font-size:.85rem;padding:6px 14px;border-radius:999px;margin-bottom:18px;animation:popIn .4s ease;}
   .skip-link{display:inline-block;margin-top:18px;color:var(--muted);font-size:.92rem;text-decoration:underline;}
 
   .check-circle{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#34d399,#16a34a);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:pop .55s cubic-bezier(.2,1.8,.4,1);box-shadow:0 10px 30px rgba(34,197,94,.45);}
@@ -282,6 +283,7 @@
       <div class="shop-name" id="payShopName">My Shop</div>
       <div class="amount-label">Amount Due</div>
       <div class="amount-due" id="payAmount">$0.00</div>
+      <div class="verified-badge">✓ Verified</div>
       <button class="apple-pay-btn" id="applePayBtn"><span class="apple-logo"></span> Pay</button>
       <a class="skip-link" id="skipLink">Skip to Receipt ›</a>
     </div>
@@ -324,6 +326,7 @@
     <div class="sub">Customer scans this with their phone camera</div>
     <div id="qrBox"></div>
     <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
+    <div id="paidBanner" style="display:none;margin-top:14px;background:#0f2e1c;border:2px solid #22c55e;color:#4ade80;font-weight:800;padding:12px 18px;border-radius:14px;font-size:1.05rem;animation:popIn .3s ease;">✅ Payment received! Ding dong!</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="qrClose">Keep Shopping</button>
       <button class="btn btn-green" id="qrNewOrder">🧹 New Order</button>
@@ -487,6 +490,8 @@
       this.innerHTML='<span class="apple-logo">✓</span> Paid';
       vibrate(50);
       successChime();
+      const oid=params.get('oid');
+      if(oid){ try{ fetch('https://ntfy.sh/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
       setTimeout(showReceipt,800);
     });
     $('skipLink').addEventListener('click',e=>{e.preventDefault();showReceipt();});
@@ -663,10 +668,12 @@
     if(!cart.length)return;
     const shop=shopInput.value.trim()||'My Shop';
     const items=cart.map(i=>({name:i.name,price:i.price,qty:i.qty}));
+    const oid='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
     const payUrl=window.location.origin+window.location.pathname+
       '?pay=1&shop='+encodeURIComponent(shop)+
       '&total='+total().toFixed(2)+
-      '&items='+encodeURIComponent(JSON.stringify(items));
+      '&items='+encodeURIComponent(JSON.stringify(items))+
+      '&oid='+oid;
 
     history.unshift({shop,total:total(),count:itemCount(),items:items.slice(),time:Date.now()});
     history=history.slice(0,20); save(LS.hist,history);
@@ -675,10 +682,30 @@
     new QRCode($('qrBox'),{text:payUrl,width:260,height:260,correctLevel:QRCode.CorrectLevel.M,colorDark:'#1c2333',colorLight:'#ffffff'});
     $('qrOverlay').classList.add('show');
     sfx.chaChing();
+    watchPayment(oid);
   });
-  $('qrClose').addEventListener('click',()=>{$('qrOverlay').classList.remove('show');sfx.tap();});
-  $('qrNewOrder').addEventListener('click',resetAll);
-  $('qrOverlay').addEventListener('click',e=>{if(e.target===$('qrOverlay'))$('qrOverlay').classList.remove('show');});
+
+  let payPoll=null;
+  function watchPayment(oid){
+    clearInterval(payPoll);
+    $('paidBanner').style.display='none';
+    payPoll=setInterval(async()=>{
+      try{
+        const r=await fetch('https://ntfy.sh/'+oid+'/json?poll=1&since=15m');
+        const txt=await r.text();
+        const paid=txt.split('\n').some(l=>{try{const j=JSON.parse(l);return j.event==='message'&&j.message==='paid';}catch(e){return false;}});
+        if(paid){ clearInterval(payPoll); onRemotePaid(); }
+      }catch(e){}
+    },2000);
+  }
+  function onRemotePaid(){
+    $('paidBanner').style.display='block';
+    successChime(); sfx.fanfare(); vibrate(80);
+  }
+  function stopPayWatch(){ clearInterval(payPoll); payPoll=null; $('paidBanner').style.display='none'; }
+  $('qrClose').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
+  $('qrNewOrder').addEventListener('click',()=>{stopPayWatch();resetAll();});
+  $('qrOverlay').addEventListener('click',e=>{if(e.target===$('qrOverlay')){stopPayWatch();$('qrOverlay').classList.remove('show');}});
 
   function resetAll(){
     cart=[]; renderCart();
