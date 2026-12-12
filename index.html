@@ -157,6 +157,13 @@
   .apple-pay-btn .apple-logo{font-size:1.5rem;}
   .apple-pay-btn.paid{background:var(--green);box-shadow:0 6px 0 var(--green-dark);pointer-events:none;}
   .verified-badge{display:inline-flex;align-items:center;gap:6px;background:#0f2e1c;border:1.5px solid #22c55e;color:#4ade80;font-weight:800;font-size:.85rem;padding:6px 14px;border-radius:999px;margin-bottom:18px;animation:popIn .4s ease;}
+  #custNotif{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-140%);width:min(92vw,380px);background:rgba(28,35,51,.96);backdrop-filter:blur(14px);border:1px solid #2c3a58;border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:200;transition:transform .45s cubic-bezier(.2,1.2,.4,1);}
+  #custNotif.show{transform:translateX(-50%) translateY(0);}
+  #custNotif .ni{width:42px;height:42px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.4);}
+  #custNotif .ni svg{width:24px;height:24px;fill:#fff;}
+  #custNotif{cursor:pointer;}
+  #custNotif .nt{font-weight:800;font-size:.95rem;color:#fff;}
+  #custNotif .nb{font-size:.85rem;color:#9aa5bd;margin-top:2px;}
   .skip-link{display:inline-block;margin-top:18px;color:var(--muted);font-size:.92rem;text-decoration:underline;}
 
   .check-circle{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#34d399,#16a34a);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:pop .55s cubic-bezier(.2,1.8,.4,1);box-shadow:0 10px 30px rgba(34,197,94,.45);}
@@ -277,6 +284,7 @@
 
 <!-- ============ CUSTOMER ============ -->
 <div id="customer">
+  <div id="custNotif"><div class="ni"><svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg></div><div><div class="nt">Tap &amp; Play</div><div class="nb" id="custNotifBody">Thanks for ordering!</div></div></div>
   <div id="payScreen" style="display:none; width:100%; max-width:430px;">
     <div class="pay-card">
       <div class="shop-badge" id="payShopBadge">🛍️ My Shop</div>
@@ -492,8 +500,31 @@
       list.appendChild(foot);
       confetti(90);
       sfx.fanfare();
+      notifyThanks();
     }
 
+    function notifyThanks(){
+      const hasShop = shop && shop!=='My Shop';
+      const msg = hasShop ? 'Thanks for ordering at '+shop+'!' : 'Thanks for ordering!';
+      $('custNotifBody').textContent = msg;
+      const n=$('custNotif');
+      n.classList.add('show');
+      setTimeout(()=>n.classList.remove('show'),4200);
+      try{
+        if('Notification' in window){
+          if(Notification.permission==='granted'){ new Notification('Tap & Play',{body:msg}); }
+          else if(Notification.permission==='default'){ Notification.requestPermission(); }
+        }
+      }catch(e){}
+    }
+
+    $('custNotif').addEventListener('click',()=>{
+      $('custNotif').classList.remove('show');
+      $('payScreen').style.display='none';
+      $('byeScreen').style.display='none';
+      $('receiptScreen').style.display='block';
+      sfx.tap();
+    });
     $('applePayBtn').addEventListener('click',function(){
       ac();
       this.classList.add('paid');
