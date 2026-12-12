@@ -281,11 +281,20 @@
     <div class="pay-card">
       <div class="shop-badge" id="payShopBadge">🛍️ My Shop</div>
       <div class="shop-name" id="payShopName">My Shop</div>
-      <div class="amount-label">Amount Due</div>
+      <div class="amount-label">Amount Spent</div>
       <div class="amount-due" id="payAmount">$0.00</div>
       <div class="verified-badge">✓ Verified</div>
       <button class="apple-pay-btn" id="applePayBtn"><span class="apple-logo"></span> Pay</button>
       <a class="skip-link" id="skipLink">Skip to Receipt ›</a>
+    </div>
+  </div>
+
+  <div id="byeScreen" style="display:none; width:100%; max-width:430px;">
+    <div class="pay-card" style="text-align:center;">
+      <div style="font-size:4rem;margin-bottom:10px;">🛍️</div>
+      <div style="font-size:1.6rem;font-weight:900;margin-bottom:6px;">Thanks for shopping!</div>
+      <div class="amount-label" id="byeShop" style="margin-bottom:22px;">See you next time!</div>
+      <button class="done-btn" id="byeClose">Close</button>
     </div>
   </div>
 
@@ -495,7 +504,13 @@
       setTimeout(showReceipt,800);
     });
     $('skipLink').addEventListener('click',e=>{e.preventDefault();showReceipt();});
-    $('doneBtn').addEventListener('click',()=>{ try{window.close();}catch(e){} setTimeout(()=>{location.href='about:blank';},100); });
+    $('doneBtn').addEventListener('click',()=>{
+      $('receiptScreen').style.display='none';
+      $('byeShop').textContent='Thanks for shopping at '+shop+'!';
+      $('byeScreen').style.display='block';
+      sfx.tap();
+    });
+    $('byeClose').addEventListener('click',()=>{ try{window.close();}catch(e){} toast('You can close this tab now 👋'); });
     return;
   }
 
