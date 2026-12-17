@@ -327,10 +327,17 @@
 <!-- ============ QR OVERLAY ============ -->
 <div class="modal-overlay" id="qrOverlay">
   <div class="modal">
-    <h2>🎉 Order Ready!</h2>
-    <div class="sub">Customer scans this with their phone camera</div>
+    <h2 id="qrTitle">🎉 Order Ready!</h2>
+    <div class="sub" id="qrSub">Customer scans this with their phone camera</div>
     <div id="qrBox"></div>
     <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
+    <div id="paidView" style="display:none;text-align:center;padding:16px 0 8px;">
+      <div style="font-size:3.2rem;animation:popIn .4s ease;">✅</div>
+      <div style="font-size:1.5rem;font-weight:900;margin-top:6px;">Thank You For Shopping!</div>
+      <div class="amt" style="font-size:2.4rem;font-weight:900;color:var(--primary);margin-top:8px;">$0.00</div>
+      <div style="color:var(--muted);font-size:.9rem;margin-top:6px;">Paid — have a great day! 🛍️</div>
+      <button class="btn btn-green" id="paidDoneBtn" style="margin-top:16px;">Done ✅</button>
+    </div>
     <div id="paidBanner" style="display:none;margin-top:14px;background:#0f2e1c;border:2px solid #22c55e;color:#4ade80;font-weight:800;padding:12px 18px;border-radius:14px;font-size:1.05rem;animation:popIn .3s ease;">✅ Payment received!</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="qrClose">Keep Shopping</button>
@@ -816,13 +823,24 @@
 
     $('qrBox').innerHTML='';
     new QRCode($('qrBox'),{text:payUrl,width:260,height:260,correctLevel:QRCode.CorrectLevel.M,colorDark:'#1c2333',colorLight:'#ffffff'});
+    resetQrView();
     $('qrOverlay').classList.add('show');
     sfx.chaChing();
-    watchPayment(oid);
+    watchPayment(oid,total());
   });
 
-  let payPoll=null;
-  function watchPayment(oid){
+  let payPoll=null,pendingTotal=0;
+  function resetQrView(){
+    $('qrTitle').textContent='🎉 Order Ready!';
+    $('qrSub').textContent='Customer scans this with their phone camera';
+    $('qrBox').style.display='block';
+    $('qrOverlay .qr-tip').style.display='block';
+    $('qrOverlay .modal-actions').style.display='flex';
+    $('paidView').style.display='none';
+    $('paidBanner').style.display='none';
+  }
+  function watchPayment(oid,amt){
+    pendingTotal=amt||0;
     clearInterval(payPoll);
     $('paidBanner').style.display='none';
     payPoll=setInterval(async()=>{
@@ -835,10 +853,17 @@
     },2000);
   }
   function onRemotePaid(){
-    $('paidBanner').style.display='block';
+    $('qrTitle').textContent='🎉 Thank You For Shopping!';
+    $('qrSub').textContent='Payment received — '+money(pendingTotal);
+    $('qrBox').style.display='none';
+    $('qrOverlay .qr-tip').style.display='none';
+    $('qrOverlay .modal-actions').style.display='none';
+    $('paidView').querySelector('.amt').textContent=money(pendingTotal);
+    $('paidView').style.display='block';
     successChime(); sfx.fanfare(); vibrate(80);
   }
   function stopPayWatch(){ clearInterval(payPoll); payPoll=null; $('paidBanner').style.display='none'; }
+  $('paidDoneBtn').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrClose').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrNewOrder').addEventListener('click',()=>{stopPayWatch();resetAll();});
   $('qrOverlay').addEventListener('click',e=>{if(e.target===$('qrOverlay')){stopPayWatch();$('qrOverlay').classList.remove('show');}});
