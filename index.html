@@ -748,6 +748,18 @@
       const items=(j2.items||[]).filter(i=>i.currency==='USD'&&i.price>0);
       if(items.length) out.price=items[0].price;
     }catch(e){}
+    try{
+      const r3=await fetch('https://api.upcitemdb.com/prod/trial/lookup?upc='+encodeURIComponent(code));
+      const j3=await r3.json();
+      const item=(j3.items||[])[0];
+      if(item){
+        if(!out.name&&item.title) out.name=item.title.trim();
+        if(!out.price){
+          const prices=(item.offers||[]).map(o=>parseFloat(o.price)).filter(p=>p>0);
+          if(prices.length) out.price=Math.min(...prices);
+        }
+      }
+    }catch(e){}
     if((!out.name||!out.price)&&GEMINI_KEY){
       const g=await lookupWithGemini(code);
       if(!out.name&&g.name) out.name=g.name;
