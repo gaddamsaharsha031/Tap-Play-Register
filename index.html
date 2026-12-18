@@ -461,6 +461,8 @@
     const totalAmt = parseFloat(params.get('total')||'0');
     let items=[];
     try{ items=JSON.parse(decodeURIComponent(params.get('items')||'[]')); }catch(e){ items=[]; }
+    const oidOpen=params.get('oid');
+    if(oidOpen){ try{ fetch('https://ntfy.sh/'+oidOpen,{method:'POST',body:'opened'}).catch(()=>{}); }catch(e){} }
 
     $('payShopBadge').textContent='🛍️ '+shop;
     $('payShopName').textContent=shop;
@@ -851,8 +853,13 @@
       try{
         const r=await fetch('https://ntfy.sh/'+oid+'/json?poll=1&since=15m');
         const txt=await r.text();
-        const paid=txt.split('\n').some(l=>{try{const j=JSON.parse(l);return j.event==='message'&&j.message==='paid';}catch(e){return false;}});
-        if(paid){ clearInterval(payPoll); onRemotePaid(); }
+        const msgs=txt.split('\n').map(l=>{try{const j=JSON.parse(l);return j.event==='message'?j.message:null;}catch(e){return null;}}).filter(Boolean);
+        if(msgs.includes('paid')){ clearInterval(payPoll); onRemotePaid(); return; }
+        if(msgs.includes('opened')){
+          const qs=$('qrStatus');
+          qs.textContent='📲 Customer opened the pay screen — waiting for Pay…';
+          qs.style.background='#1a2340';qs.style.borderColor='#4f7cff';qs.style.color='#9db8ff';
+        }
       }catch(e){}
     },2000);
   }
