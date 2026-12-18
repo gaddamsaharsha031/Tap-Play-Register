@@ -834,8 +834,8 @@
     $('qrTitle').textContent='🎉 Order Ready!';
     $('qrSub').textContent='Customer scans this with their phone camera';
     $('qrBox').style.display='block';
-    $('qrOverlay .qr-tip').style.display='block';
-    $('qrOverlay .modal-actions').style.display='flex';
+    document.querySelector('#qrOverlay .qr-tip').style.display='block';
+    document.querySelector('#qrOverlay .modal-actions').style.display='flex';
     $('paidView').style.display='none';
     $('paidBanner').style.display='none';
   }
@@ -856,8 +856,8 @@
     $('qrTitle').textContent='🎉 Thank You For Shopping!';
     $('qrSub').textContent='Payment received — '+money(pendingTotal);
     $('qrBox').style.display='none';
-    $('qrOverlay .qr-tip').style.display='none';
-    $('qrOverlay .modal-actions').style.display='none';
+    document.querySelector('#qrOverlay .qr-tip').style.display='none';
+    document.querySelector('#qrOverlay .modal-actions').style.display='none';
     $('paidView').querySelector('.amt').textContent=money(pendingTotal);
     $('paidView').style.display='block';
     successChime(); sfx.fanfare(); vibrate(80);
