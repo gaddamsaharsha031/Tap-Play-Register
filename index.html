@@ -636,7 +636,6 @@
       if(k==='C'){ inp.value=''; return; }
       if(k==='.99'){ inp.value=(parseFloat(inp.value||'0')+0.99).toFixed(2); return; }
       inp.value=inp.value==='0.00'?'':(inp.value||'')+k;
-      if(inp.value.length>8) inp.value=inp.value.slice(0,8);
     });
     pad.appendChild(b);
   });
@@ -661,7 +660,7 @@
   $('addProductBtn').addEventListener('click',()=>{
     const name=$('productNameInput').value.trim();
     const price=parseFloat($('productPriceInput').value);
-    const nameOk=name.length>0, priceOk=!isNaN(price)&&price>=0&&price<100000;
+    const nameOk=name.length>0, priceOk=!isNaN(price)&&price>=0;
     $('productNameInput').classList.toggle('err',!nameOk);
     $('productPriceInput').classList.toggle('err',!priceOk);
     if(!nameOk||!priceOk){ sfx.error(); return; }
