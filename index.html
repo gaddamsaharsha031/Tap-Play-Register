@@ -462,7 +462,7 @@
     let items=[];
     try{ items=JSON.parse(decodeURIComponent(params.get('items')||'[]')); }catch(e){ items=[]; }
     const oidOpen=params.get('oid');
-    if(oidOpen){ try{ fetch('https://ntfy.sh/'+oidOpen,{method:'POST',body:'opened'}).catch(()=>{}); }catch(e){} }
+    if(oidOpen){ try{ fetch('https://ntfy.envs.net/'+oidOpen,{method:'POST',body:'opened'}).catch(()=>{}); }catch(e){} }
 
     $('payShopBadge').textContent='🛍️ '+shop;
     $('payShopName').textContent=shop;
@@ -507,7 +507,7 @@
       vibrate(50);
       playApplePaySound();
       const oid=params.get('oid');
-      if(oid){ try{ fetch('https://ntfy.sh/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
+      if(oid){ try{ fetch('https://ntfy.envs.net/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
       setTimeout(showReceipt,800);
     });
     $('doneBtn').addEventListener('click',()=>{
@@ -851,7 +851,7 @@
     $('paidBanner').style.display='none';
     payPoll=setInterval(async()=>{
       try{
-        const r=await fetch('https://ntfy.sh/'+oid+'/json?poll=1&since=15m');
+        const r=await fetch('https://ntfy.envs.net/'+oid+'/json?poll=1&since=15m');
         const txt=await r.text();
         const msgs=txt.split('\n').map(l=>{try{const j=JSON.parse(l);return j.event==='message'?j.message:null;}catch(e){return null;}}).filter(Boolean);
         if(msgs.includes('paid')){ clearInterval(payPoll); onRemotePaid(); return; }
