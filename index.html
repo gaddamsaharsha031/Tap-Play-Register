@@ -339,6 +339,7 @@
       <button class="btn btn-green" id="paidDoneBtn" style="margin-top:16px;">Done ✅</button>
     </div>
     <div id="paidBanner" style="display:none;margin-top:14px;background:#0f2e1c;border:2px solid #22c55e;color:#4ade80;font-weight:800;padding:12px 18px;border-radius:14px;font-size:1.05rem;animation:popIn .3s ease;">✅ Payment received!</div>
+    <div id="qrStatus" style="margin-top:14px;background:#141a28;border:1px solid #232c44;color:var(--muted);font-weight:700;padding:10px 14px;border-radius:12px;font-size:.85rem;">📱 Waiting for customer to scan &amp; pay…</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="qrClose">Keep Shopping</button>
       <button class="btn btn-green" id="qrNewOrder">🧹 New Order</button>
@@ -838,6 +839,9 @@
     document.querySelector('#qrOverlay .modal-actions').style.display='flex';
     $('paidView').style.display='none';
     $('paidBanner').style.display='none';
+    const qs=$('qrStatus');
+    qs.textContent='📱 Waiting for customer to scan & pay…';
+    qs.style.background='#141a28';qs.style.borderColor='#232c44';qs.style.color='var(--muted)';
   }
   function watchPayment(oid,amt){
     pendingTotal=amt||0;
@@ -860,6 +864,9 @@
     document.querySelector('#qrOverlay .modal-actions').style.display='none';
     $('paidView').querySelector('.amt').textContent=money(pendingTotal);
     $('paidView').style.display='block';
+    const qs=$('qrStatus');
+    qs.textContent='✅ Payment received — '+money(pendingTotal);
+    qs.style.background='#0f2e1c';qs.style.borderColor='#22c55e';qs.style.color='#4ade80';
     successChime(); sfx.fanfare(); vibrate(80);
   }
   function stopPayWatch(){ clearInterval(payPoll); payPoll=null; $('paidBanner').style.display='none'; }
