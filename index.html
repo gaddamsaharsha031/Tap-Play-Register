@@ -462,7 +462,7 @@
     let items=[];
     try{ items=JSON.parse(decodeURIComponent(params.get('items')||'[]')); }catch(e){ items=[]; }
     const oidOpen=params.get('oid');
-    if(oidOpen){ try{ fetch('https://ntfy.mzte.de/'+oidOpen,{method:'POST',body:'opened'}).catch(()=>{}); }catch(e){} }
+    if(oidOpen){ try{ fetch('https://ntfy.sh/'+oidOpen,{method:'POST',body:'opened'}).catch(()=>{}); }catch(e){} }
 
     $('payShopBadge').textContent='🛍️ '+shop;
     $('payShopName').textContent=shop;
@@ -507,7 +507,7 @@
       vibrate(50);
       playApplePaySound();
       const oid=params.get('oid');
-      if(oid){ try{ fetch('https://ntfy.mzte.de/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
+      if(oid){ try{ fetch('https://ntfy.sh/'+oid,{method:'POST',body:'paid'}).catch(()=>{}); }catch(e){} }
       setTimeout(showReceipt,800);
     });
     $('doneBtn').addEventListener('click',()=>{
@@ -831,7 +831,7 @@
     watchPayment(oid,total());
   });
 
-  let payPoll=null,payES=null,pendingTotal=0;
+  let payPoll=null,payES=null,payStreamCtrl=null,pendingTotal=0;
   function resetQrView(){
     $('qrTitle').textContent='🎉 Order Ready!';
     $('qrSub').textContent='Customer scans this with their phone camera';
@@ -845,25 +845,41 @@
     qs.style.background='#141a28';qs.style.borderColor='#232c44';qs.style.color='var(--muted)';
   }
   function handleSignal(msg){
-    if(msg==='paid'){ clearInterval(payPoll); if(payES){try{payES.close();}catch(e){} payES=null;} onRemotePaid(); return; }
+    if(msg==='paid'){ clearInterval(payPoll); if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} onRemotePaid(); return; }
     if(msg==='opened'){
       const qs=$('qrStatus');
       qs.textContent='📲 Customer opened the pay screen — waiting for Pay…';
       qs.style.background='#1a2340';qs.style.borderColor='#4f7cff';qs.style.color='#9db8ff';
     }
   }
+  async function startSignalStream(oid){
+    try{
+      payStreamCtrl=new AbortController();
+      const r=await fetch('https://ntfy.sh/'+oid+'/json',{signal:payStreamCtrl.signal});
+      if(!r.ok||!r.body) return;
+      const reader=r.body.getReader();
+      const dec=new TextDecoder(); let buf='';
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split('\n'); buf=lines.pop()||'';
+        for(const l of lines){
+          if(!l.trim())continue;
+          try{const j=JSON.parse(l); if(j.event==='message') handleSignal(j.message);}catch(e){}
+        }
+      }
+    }catch(e){}
+  }
   function watchPayment(oid,amt){
     pendingTotal=amt||0;
     clearInterval(payPoll);
     if(payES){try{payES.close();}catch(e){} payES=null;}
     $('paidBanner').style.display='none';
-    try{
-      payES=new EventSource('https://ntfy.mzte.de/'+oid+'/json');
-      payES.onmessage=e=>{ try{const j=JSON.parse(e.data); if(j.event==='message') handleSignal(j.message);}catch(_){} };
-    }catch(e){}
+    try{ startSignalStream(oid); }catch(e){}
     payPoll=setInterval(async()=>{
       try{
-        const r=await fetch('https://ntfy.mzte.de/'+oid+'/json?poll=1&since=15m');
+        const r=await fetch('https://ntfy.sh/'+oid+'/json?poll=1&since=15m');
         const txt=await r.text();
         const msgs=txt.split('\n').map(l=>{try{const j=JSON.parse(l);return j.event==='message'?j.message:null;}catch(e){return null;}}).filter(Boolean);
         msgs.forEach(handleSignal);
@@ -883,7 +899,7 @@
     qs.style.background='#0f2e1c';qs.style.borderColor='#22c55e';qs.style.color='#4ade80';
     successChime(); sfx.fanfare(); vibrate(80);
   }
-  function stopPayWatch(){ clearInterval(payPoll); payPoll=null; if(payES){try{payES.close();}catch(e){} payES=null;} $('paidBanner').style.display='none'; }
+  function stopPayWatch(){ clearInterval(payPoll); payPoll=null; if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} $('paidBanner').style.display='none'; }
   $('paidDoneBtn').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrClose').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrNewOrder').addEventListener('click',()=>{stopPayWatch();resetAll();});
