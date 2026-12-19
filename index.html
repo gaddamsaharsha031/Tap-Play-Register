@@ -831,7 +831,7 @@
     watchPayment(oid,total());
   });
 
-  let payPoll=null,pendingTotal=0;
+  let payPoll=null,payES=null,pendingTotal=0;
   function resetQrView(){
     $('qrTitle').textContent='🎉 Order Ready!';
     $('qrSub').textContent='Customer scans this with their phone camera';
@@ -844,23 +844,31 @@
     qs.textContent='📱 Waiting for customer to scan & pay…';
     qs.style.background='#141a28';qs.style.borderColor='#232c44';qs.style.color='var(--muted)';
   }
+  function handleSignal(msg){
+    if(msg==='paid'){ clearInterval(payPoll); if(payES){try{payES.close();}catch(e){} payES=null;} onRemotePaid(); return; }
+    if(msg==='opened'){
+      const qs=$('qrStatus');
+      qs.textContent='📲 Customer opened the pay screen — waiting for Pay…';
+      qs.style.background='#1a2340';qs.style.borderColor='#4f7cff';qs.style.color='#9db8ff';
+    }
+  }
   function watchPayment(oid,amt){
     pendingTotal=amt||0;
     clearInterval(payPoll);
+    if(payES){try{payES.close();}catch(e){} payES=null;}
     $('paidBanner').style.display='none';
+    try{
+      payES=new EventSource('https://ntfy.mzte.de/'+oid+'/json');
+      payES.onmessage=e=>{ try{const j=JSON.parse(e.data); if(j.event==='message') handleSignal(j.message);}catch(_){} };
+    }catch(e){}
     payPoll=setInterval(async()=>{
       try{
         const r=await fetch('https://ntfy.mzte.de/'+oid+'/json?poll=1&since=15m');
         const txt=await r.text();
         const msgs=txt.split('\n').map(l=>{try{const j=JSON.parse(l);return j.event==='message'?j.message:null;}catch(e){return null;}}).filter(Boolean);
-        if(msgs.includes('paid')){ clearInterval(payPoll); onRemotePaid(); return; }
-        if(msgs.includes('opened')){
-          const qs=$('qrStatus');
-          qs.textContent='📲 Customer opened the pay screen — waiting for Pay…';
-          qs.style.background='#1a2340';qs.style.borderColor='#4f7cff';qs.style.color='#9db8ff';
-        }
+        msgs.forEach(handleSignal);
       }catch(e){}
-    },2000);
+    },2500);
   }
   function onRemotePaid(){
     $('qrTitle').textContent='🎉 Thank You For Shopping!';
@@ -875,7 +883,7 @@
     qs.style.background='#0f2e1c';qs.style.borderColor='#22c55e';qs.style.color='#4ade80';
     successChime(); sfx.fanfare(); vibrate(80);
   }
-  function stopPayWatch(){ clearInterval(payPoll); payPoll=null; $('paidBanner').style.display='none'; }
+  function stopPayWatch(){ clearInterval(payPoll); payPoll=null; if(payES){try{payES.close();}catch(e){} payES=null;} $('paidBanner').style.display='none'; }
   $('paidDoneBtn').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrClose').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrNewOrder').addEventListener('click',()=>{stopPayWatch();resetAll();});
