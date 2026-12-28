@@ -129,6 +129,30 @@
   #qrBox canvas,#qrBox img{border-radius:8px;}
   .qr-tip{font-size:.85rem;color:var(--muted);margin-top:10px;}
 
+  /* ============ PAYMENT TABS / TERMINAL ============ */
+  .pay-tabs{display:flex;gap:8px;margin:16px 0 4px;}
+  .pay-tab{flex:1;padding:12px 6px;border-radius:12px;background:#1e2637;color:var(--muted);font-weight:800;font-size:.88rem;border:2px solid transparent;transition:all .15s;}
+  .pay-tab.active{background:#2b3a5e;color:#fff;border-color:var(--primary);}
+  .pay-tab:active{transform:scale(.96);}
+  .terminal{background:#0f1420;border:2px solid #232c44;border-radius:18px;padding:24px 14px 18px;margin-top:12px;position:relative;overflow:hidden;}
+  .contactless{display:flex;justify-content:center;}
+  .contactless svg{width:74px;height:74px;}
+  .swipe-arrow{font-size:2.2rem;color:var(--primary);text-align:center;animation:bob 1s ease-in-out infinite;margin-top:2px;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .swipe-item{font-size:3.4rem;text-align:center;animation:swipeUp 1.7s ease-in-out infinite;margin-top:6px;}
+  @keyframes swipeUp{0%{transform:translateY(46px);opacity:0}35%{opacity:1}100%{transform:translateY(-72px);opacity:0}}
+  .swipe-label{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:8px;text-align:center;}
+  .field-label{font-weight:800;margin:16px 0 6px;font-size:.92rem;display:block;}
+  #sigPad{width:100%;height:130px;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair;display:block;}
+  #sigClear{margin-top:6px;width:100%;padding:9px;border-radius:10px;background:#1e2637;color:var(--muted);font-weight:800;font-size:.85rem;}
+  #sigClear:active{background:#2b3a5e;}
+  .tip-row{display:flex;gap:8px;margin-top:10px;}
+  .tip-row button{flex:1;padding:11px 4px;border-radius:10px;background:#1e2637;color:var(--muted);font-weight:800;font-size:.85rem;border:2px solid transparent;}
+  .tip-row button.sel{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .term-total{font-size:1.25rem;font-weight:900;margin:14px 0 4px;text-align:center;}
+  .term-total small{display:block;color:var(--muted);font-size:.8rem;font-weight:600;margin-top:2px;}
+  .success-circle{width:86px;height:86px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:8px auto 0;font-size:2.6rem;color:#fff;animation:popIn .45s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 8px rgba(34,197,94,.15);}
+
   /* ============ PRINT ============ */
   #printSheet{display:none;}
   /* Real product-label size: ~1.47in x 1.02in (37.29mm x 25.93mm) */
@@ -329,8 +353,71 @@
   <div class="modal">
     <h2 id="qrTitle">🎉 Order Ready!</h2>
     <div class="sub" id="qrSub">Customer scans this with their phone camera</div>
-    <div id="qrBox"></div>
-    <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
+    <div class="pay-tabs" id="payTabs">
+      <button class="pay-tab active" data-tab="qr">📱 QR Code</button>
+      <button class="pay-tab" data-tab="card">💳 Card</button>
+      <button class="pay-tab" data-tab="phone">📲 Phone</button>
+    </div>
+    <div id="tabQR">
+      <div id="qrBox"></div>
+      <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
+    </div>
+    <div id="tabCard" style="display:none;">
+      <div class="terminal">
+        <div class="contactless">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
+            <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
+            <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
+          </svg>
+        </div>
+        <div class="swipe-arrow">↑</div>
+        <div class="swipe-item">💳</div>
+        <div class="swipe-label">Swipe card up to the contactless symbol</div>
+      </div>
+      <span class="field-label">✍️ Signature</span>
+      <canvas id="sigPad"></canvas>
+      <button id="sigClear">Clear</button>
+      <span class="field-label">💵 Add a tip (optional)</span>
+      <div class="tip-row" id="tipRow">
+        <button data-tip="0" class="sel">No tip</button>
+        <button data-tip="15">15%</button>
+        <button data-tip="20">20%</button>
+        <button data-tip="25">25%</button>
+      </div>
+      <div class="term-total"><span id="termTotal">$0.00</span><small id="termTipNote"></small></div>
+      <button class="btn btn-green" id="completePayBtn" style="width:100%;">Complete transaction</button>
+    </div>
+    <div id="tabPhone" style="display:none;">
+      <div class="terminal">
+        <div class="contactless">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
+            <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
+            <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
+          </svg>
+        </div>
+        <div class="swipe-arrow">↑</div>
+        <div class="swipe-item">📱</div>
+        <div class="swipe-label">Hold phone near the contactless symbol</div>
+      </div>
+      <span class="field-label">✍️ Signature</span>
+      <canvas id="sigPad2"></canvas>
+      <button id="sigClear2">Clear</button>
+      <span class="field-label">💵 Add a tip (optional)</span>
+      <div class="tip-row" id="tipRow2">
+        <button data-tip="0" class="sel">No tip</button>
+        <button data-tip="15">15%</button>
+        <button data-tip="20">20%</button>
+        <button data-tip="25">25%</button>
+      </div>
+      <div class="term-total"><span id="termTotal2">$0.00</span><small id="termTipNote2"></small></div>
+      <button class="btn btn-green" id="completePayBtn2" style="width:100%;">Complete transaction</button>
+    </div>
+    <div id="termPaidView" style="display:none;text-align:center;padding:16px 0 8px;">
+      <div class="success-circle">✓</div>
+      <div style="font-size:1.5rem;font-weight:900;margin-top:10px;">Payment Successful</div>
+      <div class="amt" id="termPaidAmt" style="font-size:2.4rem;font-weight:900;color:var(--green);margin-top:8px;">$0.00</div>
+      <button class="btn btn-green" id="termPaidDone" style="margin-top:16px;">Done ✅</button>
+    </div>
     <div id="paidView" style="display:none;text-align:center;padding:16px 0 8px;">
       <div style="font-size:3.2rem;animation:popIn .4s ease;">✅</div>
       <div style="font-size:1.5rem;font-weight:900;margin-top:6px;">Thank You For Shopping!</div>
@@ -339,7 +426,6 @@
       <button class="btn btn-green" id="paidDoneBtn" style="margin-top:16px;">Done ✅</button>
     </div>
     <div id="paidBanner" style="display:none;margin-top:14px;background:#0f2e1c;border:2px solid #22c55e;color:#4ade80;font-weight:800;padding:12px 18px;border-radius:14px;font-size:1.05rem;animation:popIn .3s ease;">✅ Payment received!</div>
-    <div id="qrStatus" style="margin-top:14px;background:#141a28;border:1px solid #232c44;color:var(--muted);font-weight:700;padding:10px 14px;border-radius:12px;font-size:.85rem;">📱 Waiting for customer to scan &amp; pay…</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="qrClose">Keep Shopping</button>
       <button class="btn btn-green" id="qrNewOrder">🧹 New Order</button>
@@ -823,6 +909,7 @@
     history.unshift({shop,total:total(),count:itemCount(),items:items.slice(),time:Date.now()});
     history=history.slice(0,20); save(LS.hist,history);
 
+    orderSubtotal=total();
     $('qrBox').innerHTML='';
     new QRCode($('qrBox'),{text:payUrl,width:260,height:260,correctLevel:QRCode.CorrectLevel.M,colorDark:'#1c2333',colorLight:'#ffffff'});
     resetQrView();
@@ -831,7 +918,7 @@
     watchPayment(oid,total());
   });
 
-  let payPoll=null,payES=null,payStreamCtrl=null,pendingTotal=0;
+  let payPoll=null,payES=null,payStreamCtrl=null,pendingTotal=0,orderSubtotal=0,tipPct=0;
   function resetQrView(){
     $('qrTitle').textContent='🎉 Order Ready!';
     $('qrSub').textContent='Customer scans this with their phone camera';
@@ -840,17 +927,84 @@
     document.querySelector('#qrOverlay .modal-actions').style.display='flex';
     $('paidView').style.display='none';
     $('paidBanner').style.display='none';
-    const qs=$('qrStatus');
-    qs.textContent='📱 Waiting for customer to scan & pay…';
-    qs.style.background='#141a28';qs.style.borderColor='#232c44';qs.style.color='var(--muted)';
+    $('termPaidView').style.display='none';
+    $('payTabs').style.display='flex';
+    $('tabQR').style.display='block';
+    $('tabCard').style.display='none';
+    $('tabPhone').style.display='none';
+    document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='qr'));
+    tipPct=0;
+    ['tipRow','tipRow2'].forEach(id=>{const row=$(id);if(row)row.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.tip==='0'));});
+    updateTermTotals();
   }
+
+  /* ---------- Payment tabs / terminal ---------- */
+  function switchPayTab(tab){
+    document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+    $('tabQR').style.display=tab==='qr'?'block':'none';
+    $('tabCard').style.display=tab==='card'?'block':'none';
+    $('tabPhone').style.display=tab==='phone'?'block':'none';
+    if(tab==='card') initSigPad($('sigPad'),$('sigClear'));
+    if(tab==='phone') initSigPad($('sigPad2'),$('sigClear2'));
+    updateTermTotals();
+  }
+  document.querySelectorAll('.pay-tab').forEach(b=>b.addEventListener('click',()=>{sfx.tap();switchPayTab(b.dataset.tab);}));
+
+  function initSigPad(canvas,clearBtn){
+    if(canvas.dataset.ready)return;
+    const r0=canvas.getBoundingClientRect();
+    if(r0.width<10)return;
+    canvas.dataset.ready='1';
+    const ctx=canvas.getContext('2d');
+    function fit(){
+      const r=canvas.getBoundingClientRect();
+      const dpr=window.devicePixelRatio||1;
+      canvas.width=r.width*dpr; canvas.height=r.height*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#1c2333';
+    }
+    fit();
+    let drawing=false;
+    function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+    canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+    canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+    ['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>drawing=false));
+    clearBtn.addEventListener('click',()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();sfx.tap();});
+  }
+
+  function updateTermTotals(){
+    const tip=orderSubtotal*tipPct/100, grand=orderSubtotal+tip;
+    ['termTotal','termTotal2'].forEach((id,i)=>{
+      const el=$(id); if(!el)return;
+      el.textContent=money(grand);
+      const note=$(id==='termTotal'?'termTipNote':'termTipNote2');
+      if(note) note.textContent=tip>0?'Includes '+money(tip)+' tip':'No tip added';
+    });
+  }
+  ['tipRow','tipRow2'].forEach(id=>{
+    const row=$(id); if(!row)return;
+    row.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      sfx.tap(); tipPct=parseInt(b.dataset.tip,10);
+      row.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+      updateTermTotals();
+    }));
+  });
+  function completeTerminal(){
+    sfx.chaChing(); vibrate(60);
+    const tip=orderSubtotal*tipPct/100;
+    $('termPaidAmt').textContent=money(orderSubtotal+tip);
+    $('payTabs').style.display='none';
+    $('tabQR').style.display='none'; $('tabCard').style.display='none'; $('tabPhone').style.display='none';
+    document.querySelector('#qrOverlay .qr-tip').style.display='none';
+    document.querySelector('#qrOverlay .modal-actions').style.display='none';
+    $('termPaidView').style.display='block';
+  }
+  $('completePayBtn').addEventListener('click',completeTerminal);
+  $('completePayBtn2').addEventListener('click',completeTerminal);
+  $('termPaidDone').addEventListener('click',()=>{sfx.tap();resetAll();});
   function handleSignal(msg){
     if(msg==='paid'){ clearInterval(payPoll); if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} onRemotePaid(); return; }
-    if(msg==='opened'){
-      const qs=$('qrStatus');
-      qs.textContent='📲 Customer opened the pay screen — waiting for Pay…';
-      qs.style.background='#1a2340';qs.style.borderColor='#4f7cff';qs.style.color='#9db8ff';
-    }
+    if(msg==='opened') return;
   }
   async function startSignalStream(oid){
     try{
@@ -894,9 +1048,6 @@
     document.querySelector('#qrOverlay .modal-actions').style.display='none';
     $('paidView').querySelector('.amt').textContent=money(pendingTotal);
     $('paidView').style.display='block';
-    const qs=$('qrStatus');
-    qs.textContent='✅ Payment received — '+money(pendingTotal);
-    qs.style.background='#0f2e1c';qs.style.borderColor='#22c55e';qs.style.color='#4ade80';
     successChime(); sfx.fanfare(); vibrate(80);
   }
   function stopPayWatch(){ clearInterval(payPoll); payPoll=null; if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} $('paidBanner').style.display='none'; }
