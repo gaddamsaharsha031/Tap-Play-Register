@@ -142,6 +142,8 @@
   .swipe-item{font-size:3.4rem;text-align:center;animation:swipeUp 1.7s ease-in-out infinite;margin-top:6px;}
   @keyframes swipeUp{0%{transform:translateY(46px);opacity:0}35%{opacity:1}100%{transform:translateY(-72px);opacity:0}}
   .swipe-label{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:8px;text-align:center;}
+  .drag-item{animation:none!important;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s;}
+  .drag-item:active{cursor:grabbing;}
   .field-label{font-weight:800;margin:16px 0 6px;font-size:.92rem;display:block;}
   #sigPad{width:100%;height:130px;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair;display:block;}
   #sigClear{margin-top:6px;width:100%;padding:9px;border-radius:10px;background:#1e2637;color:var(--muted);font-weight:800;font-size:.85rem;}
@@ -373,54 +375,66 @@
       <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
     </div>
     <div id="tabCard" style="display:none;">
-      <div class="terminal">
-        <div class="contactless">
-          <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
-            <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
-            <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
-          </svg>
+      <div id="cardStep1">
+        <div class="terminal">
+          <div class="contactless" id="clCard">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
+              <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
+              <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
+            </svg>
+          </div>
+          <div class="swipe-item drag-item" id="dragCard">💳</div>
+          <div class="swipe-label">Drag the card up to the contactless symbol</div>
         </div>
-        <div class="swipe-arrow">↑</div>
-        <div class="swipe-item">💳</div>
-        <div class="swipe-label">Swipe card up to the contactless symbol</div>
       </div>
-      <span class="field-label">✍️ Signature</span>
-      <canvas id="sigPad"></canvas>
-      <button id="sigClear">Clear</button>
-      <span class="field-label">💵 Add a tip (optional)</span>
-      <div class="tip-row" id="tipRow">
-        <button data-tip="0" class="sel">No tip</button>
-        <button data-tip="15">15%</button>
-        <button data-tip="20">20%</button>
-        <button data-tip="25">25%</button>
+      <div id="cardStep2" style="display:none;">
+        <span class="field-label">✍️ Signature</span>
+        <canvas id="sigPad"></canvas>
+        <button id="sigClear">Clear</button>
+        <button class="btn btn-primary" id="sigNextBtn" style="width:100%;margin-top:14px;">Continue →</button>
       </div>
-      <div class="term-total"><span id="termTotal">$0.00</span><small id="termTipNote"></small></div>
-      <button class="btn btn-green" id="completePayBtn" style="width:100%;">Complete transaction</button>
+      <div id="cardStep3" style="display:none;">
+        <span class="field-label">💵 Add a tip (optional)</span>
+        <div class="tip-row" id="tipRow">
+          <button data-tip="0" class="sel">No tip</button>
+          <button data-tip="15">15%</button>
+          <button data-tip="20">20%</button>
+          <button data-tip="25">25%</button>
+        </div>
+        <div class="term-total"><span id="termTotal">$0.00</span><small id="termTipNote"></small></div>
+        <button class="btn btn-green" id="completePayBtn" style="width:100%;">Complete transaction</button>
+      </div>
     </div>
     <div id="tabPhone" style="display:none;">
-      <div class="terminal">
-        <div class="contactless">
-          <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
-            <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
-            <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
-          </svg>
+      <div id="phoneStep1">
+        <div class="terminal">
+          <div class="contactless" id="clPhone">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
+              <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
+              <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
+            </svg>
+          </div>
+          <div class="swipe-item drag-item" id="dragPhone">📱</div>
+          <div class="swipe-label">Drag the phone up to the contactless symbol</div>
         </div>
-        <div class="swipe-arrow">↑</div>
-        <div class="swipe-item">📱</div>
-        <div class="swipe-label">Hold phone near the contactless symbol</div>
       </div>
-      <span class="field-label">✍️ Signature</span>
-      <canvas id="sigPad2"></canvas>
-      <button id="sigClear2">Clear</button>
-      <span class="field-label">💵 Add a tip (optional)</span>
-      <div class="tip-row" id="tipRow2">
-        <button data-tip="0" class="sel">No tip</button>
-        <button data-tip="15">15%</button>
-        <button data-tip="20">20%</button>
-        <button data-tip="25">25%</button>
+      <div id="phoneStep2" style="display:none;">
+        <span class="field-label">✍️ Signature</span>
+        <canvas id="sigPad2"></canvas>
+        <button id="sigClear2">Clear</button>
+        <button class="btn btn-primary" id="sigNextBtn2" style="width:100%;margin-top:14px;">Continue →</button>
       </div>
-      <div class="term-total"><span id="termTotal2">$0.00</span><small id="termTipNote2"></small></div>
-      <button class="btn btn-green" id="completePayBtn2" style="width:100%;">Complete transaction</button>
+      <div id="phoneStep3" style="display:none;">
+        <span class="field-label">💵 Add a tip (optional)</span>
+        <div class="tip-row" id="tipRow2">
+          <button data-tip="0" class="sel">No tip</button>
+          <button data-tip="15">15%</button>
+          <button data-tip="20">20%</button>
+          <button data-tip="25">25%</button>
+        </div>
+        <div class="term-total"><span id="termTotal2">$0.00</span><small id="termTipNote2"></small></div>
+        <button class="btn btn-green" id="completePayBtn2" style="width:100%;">Complete transaction</button>
+      </div>
     </div>
     <div id="termPaidView" style="display:none;text-align:center;padding:16px 0 8px;">
       <div class="success-circle">✓</div>
@@ -956,6 +970,7 @@
     $('tabQR').style.display='block';
     $('tabCard').style.display='none';
     $('tabPhone').style.display='none';
+    resetTermSteps('card'); resetTermSteps('phone');
     document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='qr'));
     tipPct=0;
     ['tipRow','tipRow2'].forEach(id=>{const row=$(id);if(row)row.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.tip==='0'));});
@@ -963,16 +978,60 @@
   }
 
   /* ---------- Payment tabs / terminal ---------- */
+  function resetTermSteps(which){
+    const p=which==='card'?'card':'phone';
+    $(p+'Step1').style.display='block';
+    $(p+'Step2').style.display='none';
+    $(p+'Step3').style.display='none';
+    const item=$(p==='card'?'dragCard':'dragPhone');
+    item.style.transform='translate(0,0)'; item.style.opacity='1';
+  }
   function switchPayTab(tab){
     document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
     $('tabQR').style.display=tab==='qr'?'block':'none';
     $('tabCard').style.display=tab==='card'?'block':'none';
     $('tabPhone').style.display=tab==='phone'?'block':'none';
-    if(tab==='card') initSigPad($('sigPad'),$('sigClear'));
-    if(tab==='phone') initSigPad($('sigPad2'),$('sigClear2'));
+    if(tab==='card'){ resetTermSteps('card'); initSigPad($('sigPad'),$('sigClear')); }
+    if(tab==='phone'){ resetTermSteps('phone'); initSigPad($('sigPad2'),$('sigClear2')); }
     updateTermTotals();
   }
   document.querySelectorAll('.pay-tab').forEach(b=>b.addEventListener('click',()=>{sfx.tap();switchPayTab(b.dataset.tab);}));
+
+  /* ---------- Drag card/phone to contactless symbol ---------- */
+  function setupDrag(itemId,logoId,onArrive){
+    const item=$(itemId), logo=$(logoId);
+    let dragging=false,sx=0,sy=0,moved=false;
+    item.addEventListener('pointerdown',e=>{
+      dragging=true;moved=false;sx=e.clientX;sy=e.clientY;
+      item.style.transition='none';
+      try{item.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+    });
+    item.addEventListener('pointermove',e=>{
+      if(!dragging)return;
+      const dx=e.clientX-sx, dy=e.clientY-sy;
+      if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+      item.style.transform='translate('+(dx*0.4)+'px,'+Math.min(0,dy)+'px)';
+    });
+    function end(){
+      if(!dragging)return; dragging=false;
+      item.style.transition='transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s';
+      const ir=item.getBoundingClientRect(), lr=logo.getBoundingClientRect();
+      if(ir.top<=lr.bottom+6){
+        const targetY=(lr.top+lr.height/2)-(ir.top+ir.height/2);
+        item.style.transform='translate(0px,'+targetY+'px) scale(.55)';
+        setTimeout(()=>{item.style.opacity='0';sfx.chaChing();vibrate(40);onArrive();},420);
+      }else{
+        item.style.transform='translate(0,0)';
+      }
+    }
+    item.addEventListener('pointerup',end);
+    item.addEventListener('pointercancel',end);
+  }
+  setupDrag('dragCard','clCard',()=>{ $('cardStep1').style.display='none'; $('cardStep2').style.display='block'; initSigPad($('sigPad'),$('sigClear')); });
+  setupDrag('dragPhone','clPhone',()=>{ $('phoneStep1').style.display='none'; $('phoneStep2').style.display='block'; initSigPad($('sigPad2'),$('sigClear2')); });
+  $('sigNextBtn').addEventListener('click',()=>{sfx.tap();$('cardStep2').style.display='none';$('cardStep3').style.display='block';updateTermTotals();});
+  $('sigNextBtn2').addEventListener('click',()=>{sfx.tap();$('phoneStep2').style.display='none';$('phoneStep3').style.display='block';updateTermTotals();});
 
   function initSigPad(canvas,clearBtn){
     if(canvas.dataset.ready)return;
