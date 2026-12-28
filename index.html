@@ -181,7 +181,11 @@
   .sc-total{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid #232c44;border-radius:16px;padding:14px 18px;font-size:1.3rem;font-weight:900;}
   .sc-actions{display:flex;gap:10px;}
   .sc-actions .btn{flex:1;}
-  .shelf{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;-webkit-overflow-scrolling:touch;}
+  .sc-input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:2px solid #2a3350;background:#0f1420;color:var(--ink);font-size:1rem;}
+  .sc-input:focus{outline:none;border-color:var(--primary);}
+  .sc-input.price{max-width:110px;}
+  .sc-input.err{border-color:#e04848;}
+  .shelf{display:none;}
   .shelf-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#1e2637;border:2px solid transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .3s,box-shadow .3s;}
   .shelf-chip:active{cursor:grabbing;}
   .shelf-chip img{width:44px;height:44px;border-radius:10px;object-fit:cover;}
@@ -330,8 +334,12 @@
       <button class="btn btn-primary" id="scScanBtn" style="width:100%;margin-top:14px;">📷 Scan Item</button>
     </div>
     <div>
-      <div style="font-weight:800;font-size:.9rem;margin-bottom:6px;color:var(--muted);">🧺 Shelf — drag items onto the scanner</div>
-      <div class="shelf" id="shelfRow"></div>
+      <div style="font-weight:800;font-size:.9rem;margin-bottom:6px;color:var(--muted);">✏️ No barcode — add item manually</div>
+      <div style="display:flex;gap:8px;">
+        <input id="scName" class="sc-input" type="text" placeholder="Product Name" autocomplete="off">
+        <input id="scPrice" class="sc-input price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Price">
+        <button class="btn btn-primary" id="scAddBtn" style="padding:12px 18px;">Add</button>
+      </div>
     </div>
     <div>
       <div style="font-weight:800;font-size:.9rem;margin-bottom:8px;color:var(--muted);">🛍️ Bags — tap to choose where items go</div>
@@ -1014,6 +1022,18 @@
   $('scBtn').addEventListener('click',()=>setSCMode(!scMode));
   $('scScanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('scManualBtn').addEventListener('click',()=>{ sfx.tap(); openProductModal(null); });
+  function scAddManual(){
+    const name=$('scName').value.trim();
+    const price=parseFloat($('scPrice').value);
+    if(!name||isNaN(price)||price<0){ sfx.error(); $('scName').classList.add('err'); $('scPrice').classList.add('err'); return; }
+    $('scName').classList.remove('err'); $('scPrice').classList.remove('err');
+    addToBag({name,price:Math.round(price*100)/100,qty:1,emoji:'🛍️',img:null});
+    $('scName').value=''; $('scPrice').value='';
+    $('scName').focus();
+  }
+  $('scAddBtn').addEventListener('click',scAddManual);
+  $('scPrice').addEventListener('keydown',e=>{if(e.key==='Enter')scAddManual();});
+  $('scName').addEventListener('keydown',e=>{if(e.key==='Enter')$('scPrice').focus();});
 
   function bagCount(i){return bags[i].reduce((s,it)=>s+it.qty,0);}
   function bagTotal(){return bags.flat().reduce((s,it)=>s+it.price*it.qty,0);}
