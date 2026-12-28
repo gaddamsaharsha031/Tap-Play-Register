@@ -181,6 +181,12 @@
   .sc-total{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid #232c44;border-radius:16px;padding:14px 18px;font-size:1.3rem;font-weight:900;}
   .sc-actions{display:flex;gap:10px;}
   .sc-actions .btn{flex:1;}
+  .shelf{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;-webkit-overflow-scrolling:touch;}
+  .shelf-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#1e2637;border:2px solid transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .3s,box-shadow .3s;}
+  .shelf-chip:active{cursor:grabbing;}
+  .shelf-chip img{width:44px;height:44px;border-radius:10px;object-fit:cover;}
+  .shelf-chip .shelf-emoji{width:44px;height:44px;border-radius:10px;background:#141a28;display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
+  .shelf-chip span{font-size:.68rem;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
 
   /* ============ PRINT ============ */
   #printSheet{display:none;}
@@ -316,12 +322,16 @@
   </main>
 
   <div id="selfCheckout">
-    <div class="sc-scanner">
+    <div class="sc-scanner" id="scScannerZone">
       <div style="font-size:2rem;">📷</div>
       <div style="font-weight:800;margin-top:6px;">Self-Checkout Scanner</div>
       <div style="color:var(--muted);font-size:.85rem;margin-top:4px;">Scan items over the scanner — like the checkout lanes at Target</div>
       <div class="scan-line"></div>
       <button class="btn btn-primary" id="scScanBtn" style="width:100%;margin-top:14px;">📷 Scan Item</button>
+    </div>
+    <div>
+      <div style="font-weight:800;font-size:.9rem;margin-bottom:6px;color:var(--muted);">🧺 Shelf — drag items onto the scanner</div>
+      <div class="shelf" id="shelfRow"></div>
     </div>
     <div>
       <div style="font-weight:800;font-size:.9rem;margin-bottom:8px;color:var(--muted);">🛍️ Bags — tap to choose where items go</div>
@@ -817,6 +827,7 @@
     if(pendingBarcode){
       barcodeMap[pendingBarcode]={name,price:Math.round(price*100)/100,emoji:selectedEmoji,img:itemImg};
       save(LS.bc,barcodeMap);
+      renderShelf();
     }
     sfx.add(); vibrate(40);
     closeProductModal(); renderCart();
@@ -996,7 +1007,8 @@
     $('posMain').style.display=on?'none':'block';
     $('totalBar').style.display=on?'none':'flex';
     ['scanBtn','manualFab','confirmBtn'].forEach(id=>{const el=$(id);if(el)el.style.display=on?'none':'';});
-    if(on) renderBags();
+    if(on){ renderBags(); renderShelf(); }
+    $('scBtn').textContent=on?'🧾 Cart':'🛒 Checkout';
     sfx.tap();
   }
   $('scBtn').addEventListener('click',()=>setSCMode(!scMode));
@@ -1045,6 +1057,55 @@
     sfx.add(); vibrate(40); renderBags();
     toast('🛍️ Added to Bag '+(activeBag+1)+'!');
   }
+  /* ---------- Shelf: drag items onto scanner ---------- */
+  function renderShelf(){
+    const row=$('shelfRow'); if(!row)return;
+    row.innerHTML='';
+    const entries=Object.entries(barcodeMap).slice(0,30);
+    if(!entries.length){
+      row.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:8px 2px;">Scan products once and they\'ll appear here — drag them onto the scanner 🛍️</div>';
+      return;
+    }
+    entries.forEach(([code,p])=>{
+      const chip=document.createElement('div');
+      chip.className='shelf-chip';
+      chip.innerHTML=(p.img?'<img src="'+esc(p.img)+'" onerror="this.outerHTML=\'<div class=shelf-emoji>🛍️</div>\'">':'<div class="shelf-emoji">'+esc(p.emoji||'🛍️')+'</div>')+'<span>'+esc(p.name)+'</span>';
+      chip.addEventListener('pointerdown',e=>startShelfDrag(e,chip,{name:p.name,price:p.price,qty:1,emoji:p.emoji||'🛍️',img:p.img||null}));
+      row.appendChild(chip);
+    });
+  }
+  function startShelfDrag(e,chip,item){
+    e.preventDefault();
+    const sx=e.clientX, sy=e.clientY;
+    chip.style.position='relative'; chip.style.zIndex='60';
+    function mv(ev){
+      const dx=ev.clientX-sx, dy=ev.clientY-sy;
+      chip.style.transform='translate('+dx+'px,'+dy+'px) scale(1.12)';
+      chip.style.boxShadow='0 10px 24px rgba(0,0,0,.5)';
+      chip.style.borderColor='var(--primary)';
+    }
+    function up(){
+      window.removeEventListener('pointermove',mv);
+      window.removeEventListener('pointerup',up);
+      chip.style.transition='transform .3s,box-shadow .3s,border-color .3s';
+      const zr=$('scScannerZone').getBoundingClientRect();
+      const cr=chip.getBoundingClientRect();
+      const cx=cr.left+cr.width/2, cy=cr.top+cr.height/2;
+      const hit=cx>zr.left&&cx<zr.right&&cy>zr.top&&cy<zr.bottom;
+      if(hit){
+        chip.style.transform='translate(0,'+(zr.top-cr.top-cr.height/2)+'px) scale(.4)';
+        chip.style.opacity='0';
+        setTimeout(()=>{chip.style.transition='none';chip.style.transform='';chip.style.opacity='1';chip.style.position='';chip.style.zIndex='';chip.style.boxShadow='';chip.style.borderColor='transparent';},380);
+        sfx.scan(); vibrate(50);
+        addToBag(item);
+      }else{
+        chip.style.transform='translate(0,0) scale(1)';
+        setTimeout(()=>{chip.style.boxShadow='';chip.style.borderColor='transparent';chip.style.position='';chip.style.zIndex='';},320);
+      }
+    }
+    window.addEventListener('pointermove',mv);
+    window.addEventListener('pointerup',up);
+  }
   function scPay(){
     const all=bags.flat();
     if(!all.length){ toast('🛍️ Your bags are empty!'); return; }
@@ -1058,6 +1119,7 @@
     openPayment();
   }
   $('scPayBtn').addEventListener('click',scPay);
+  setSCMode(true);
 
   let payPoll=null,payES=null,payStreamCtrl=null,pendingTotal=0,orderSubtotal=0,tipPct=0;
   function resetQrView(){
