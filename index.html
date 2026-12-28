@@ -711,19 +711,35 @@
   function playApplePaySound(){
     try{
       const c=ac();
-      function note(freq,when,dur,vol){
-        const o=c.createOscillator(),g=c.createGain();
-        o.connect(g);g.connect(c.destination);
-        o.type='sine';
-        o.frequency.value=freq;
-        const t=c.currentTime+when;
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(vol,t+0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-        o.start(t);o.stop(t+dur+0.05);
+      if(c.state==='suspended') c.resume();
+      function tone(freq,when,dur,vol){
+        // fundamental + soft harmonics = bell-like Apple Pay timbre
+        [1,2,3].forEach((h,i)=>{
+          const o=c.createOscillator(),g=c.createGain();
+          o.connect(g);g.connect(c.destination);
+          o.type=i===0?'sine':'sine';
+          o.frequency.value=freq*h;
+          const t=c.currentTime+when;
+          const hv=[1,0.28,0.10][i]*vol;
+          g.gain.setValueAtTime(0.0001,t);
+          g.gain.exponentialRampToValueAtTime(hv,t+0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001,t+dur*(i===0?1:0.6));
+          o.start(t);o.stop(t+dur+0.05);
+        });
       }
-      note(659.25,0,0.120,0.28);
-      note(987.77,0.120,0.350,0.28);
+      // shimmer: tiny high noise burst like Apple's sparkle
+      function shimmer(when){
+        const len=c.sampleRate*0.18, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+        for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+        const src=c.createBufferSource(); src.buffer=buf;
+        const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=5200; f.Q.value=1.2;
+        const g=c.createGain(); g.gain.value=0.05;
+        src.connect(f);f.connect(g);g.connect(c.destination);
+        src.start(c.currentTime+when);
+      }
+      tone(987.77,0,0.16,0.30);   // B5
+      tone(1318.51,0.14,0.42,0.30);// E6
+      shimmer(0.02); shimmer(0.16);
     }catch(e){}
   }
 
