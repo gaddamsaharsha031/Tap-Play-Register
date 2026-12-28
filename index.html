@@ -1092,11 +1092,31 @@
     const price=parseFloat($('scPrice').value);
     if(!name||isNaN(price)||price<0){ sfx.error(); $('scName').classList.add('err'); $('scPrice').classList.add('err'); return; }
     $('scName').classList.remove('err'); $('scPrice').classList.remove('err');
-    pendingItems.push({name,price:Math.round(price*100)/100,qty:1,emoji:'🛍️',img:null});
-    renderPending();
+    const item={name,price:Math.round(price*100)/100,qty:1,emoji:'🛍️',img:null};
     $('scName').value=''; $('scPrice').value='';
     $('scName').focus();
-    toast('🛍️ Drag it to the scanner to scan!');
+    autoScan(item);
+  }
+  function autoScan(item){
+    const chip=document.createElement('div');
+    chip.className='shelf-chip';
+    chip.style.cssText='position:fixed;z-index:300;pointer-events:none;left:50%;top:45%;transform:translate(-50%,-50%);';
+    chip.innerHTML='<div class="shelf-emoji">🛍️</div><span>'+esc(item.name)+'</span>';
+    document.body.appendChild(chip);
+    const zr=$('scScannerZone').getBoundingClientRect();
+    const cr=chip.getBoundingClientRect();
+    const tx=(zr.left+zr.width/2)-(cr.left+cr.width/2);
+    const ty=(zr.top+zr.height/2)-(cr.top+cr.height/2);
+    requestAnimationFrame(()=>{
+      chip.style.transition='transform .55s cubic-bezier(.3,.7,.4,1),opacity .55s';
+      chip.style.transform='translate(calc(-50% + '+tx+'px),calc(-50% + '+ty+'px)) scale(.35)';
+      chip.style.opacity='.85';
+    });
+    setTimeout(()=>{
+      chip.remove();
+      sfx.scan(); vibrate(50);
+      addToBag(item);
+    },560);
   }
   $('scAddBtn').addEventListener('click',scAddManual);
   $('scPrice').addEventListener('keydown',e=>{if(e.key==='Enter')scAddManual();});
