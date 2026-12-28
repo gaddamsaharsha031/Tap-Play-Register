@@ -340,6 +340,7 @@
         <input id="scPrice" class="sc-input price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Price">
         <button class="btn btn-primary" id="scAddBtn" style="padding:12px 18px;">Add</button>
       </div>
+      <div id="pendingRow" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
     </div>
     <div>
       <div style="font-weight:800;font-size:.9rem;margin-bottom:8px;color:var(--muted);">🛍️ Bags — tap to choose where items go</div>
@@ -1022,14 +1023,64 @@
   $('scBtn').addEventListener('click',()=>setSCMode(!scMode));
   $('scScanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
   $('scManualBtn').addEventListener('click',()=>{ sfx.tap(); openProductModal(null); });
+  let pendingItems=[];
+  function renderPending(){
+    const row=$('pendingRow');
+    row.innerHTML='';
+    row.style.display=pendingItems.length?'flex':'none';
+    pendingItems.forEach((it,i)=>{
+      const chip=document.createElement('div');
+      chip.className='shelf-chip';
+      chip.innerHTML='<div class="shelf-emoji">🛍️</div><span>'+esc(it.name)+'</span>';
+      chip.addEventListener('pointerdown',e=>startPendingDrag(e,chip,i));
+      row.appendChild(chip);
+    });
+  }
+  function startPendingDrag(e,chip,idx){
+    e.preventDefault();
+    const item=pendingItems[idx]; if(!item)return;
+    const sx=e.clientX, sy=e.clientY;
+    chip.style.position='relative'; chip.style.zIndex='60';
+    function mv(ev){
+      const dx=ev.clientX-sx, dy=ev.clientY-sy;
+      chip.style.transform='translate('+dx+'px,'+dy+'px) scale(1.12)';
+      chip.style.boxShadow='0 10px 24px rgba(0,0,0,.5)';
+      chip.style.borderColor='var(--primary)';
+    }
+    function up(){
+      window.removeEventListener('pointermove',mv);
+      window.removeEventListener('pointerup',up);
+      chip.style.transition='transform .3s,box-shadow .3s,border-color .3s,opacity .3s';
+      const zr=$('scScannerZone').getBoundingClientRect();
+      const cr=chip.getBoundingClientRect();
+      const cx=cr.left+cr.width/2, cy=cr.top+cr.height/2;
+      const hit=cx>zr.left&&cx<zr.right&&cy>zr.top&&cy<zr.bottom;
+      if(hit){
+        chip.style.transform='translate(0,'+(zr.top-cr.top-cr.height/2)+'px) scale(.4)';
+        chip.style.opacity='0';
+        setTimeout(()=>{chip.remove();},380);
+        pendingItems.splice(idx,1);
+        sfx.scan(); vibrate(50);
+        addToBag(item);
+        renderPending();
+      }else{
+        chip.style.transform='translate(0,0) scale(1)';
+        setTimeout(()=>{chip.style.boxShadow='';chip.style.borderColor='transparent';chip.style.position='';chip.style.zIndex='';},320);
+      }
+    }
+    window.addEventListener('pointermove',mv);
+    window.addEventListener('pointerup',up);
+  }
   function scAddManual(){
     const name=$('scName').value.trim();
     const price=parseFloat($('scPrice').value);
     if(!name||isNaN(price)||price<0){ sfx.error(); $('scName').classList.add('err'); $('scPrice').classList.add('err'); return; }
     $('scName').classList.remove('err'); $('scPrice').classList.remove('err');
-    addToBag({name,price:Math.round(price*100)/100,qty:1,emoji:'🛍️',img:null});
+    pendingItems.push({name,price:Math.round(price*100)/100,qty:1,emoji:'🛍️',img:null});
+    renderPending();
     $('scName').value=''; $('scPrice').value='';
     $('scName').focus();
+    toast('🛍️ Drag it to the scanner to scan!');
   }
   $('scAddBtn').addEventListener('click',scAddManual);
   $('scPrice').addEventListener('keydown',e=>{if(e.key==='Enter')scAddManual();});
@@ -1134,7 +1185,7 @@
       const ex=cart.find(i=>i.name===it.name&&i.price===it.price);
       if(ex) ex.qty+=it.qty||1; else cart.push({...it});
     });
-    bags=[[],[],[],[]]; activeBag=0;
+    bags=[[],[],[],[]]; activeBag=0; pendingItems=[]; renderPending();
     renderCart(); renderBags();
     openPayment();
   }
