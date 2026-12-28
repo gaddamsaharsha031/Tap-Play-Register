@@ -324,6 +324,16 @@
     <div id="receiptTotal">Total Spent: $0.00</div>
     <div id="receiptList"></div>
     <button class="done-btn" id="doneBtn">Done 🎉</button>
+    <button class="done-btn" id="reviewBtn" style="background:#2b3a5e;margin-top:10px;">Review</button>
+  </div>
+
+  <div id="reviewModal" style="display:none;position:fixed;inset:0;background:rgba(5,8,18,.8);z-index:300;align-items:center;justify-content:center;padding:20px;">
+    <div class="pay-card" style="max-width:400px;width:100%;">
+      <div style="font-size:1.4rem;font-weight:900;margin-bottom:14px;text-align:center;">🧾 Order Review</div>
+      <div id="reviewList" style="text-align:left;max-height:50vh;overflow-y:auto;"></div>
+      <div id="reviewTotal" style="font-size:1.6rem;font-weight:900;margin:14px 0;text-align:center;color:var(--green);"></div>
+      <button class="done-btn" id="reviewClose">Close</button>
+    </div>
   </div>
 </div>
 
@@ -601,6 +611,20 @@
       $('byeScreen').style.display='block';
       sfx.tap();
     });
+    $('reviewBtn').addEventListener('click',()=>{
+      sfx.tap();
+      const rl=$('reviewList'); rl.innerHTML='';
+      items.forEach(it=>{
+        const row=document.createElement('div');
+        row.className='receipt-row';
+        row.innerHTML='<span>'+(it.qty>1?'<span class="r-qty">'+it.qty+'× </span>':'')+esc(it.name)+'</span><span class="r-price">'+money(it.price*(it.qty||1))+'</span>';
+        rl.appendChild(row);
+      });
+      $('reviewTotal').textContent='Total: '+money(totalAmt);
+      $('reviewModal').style.display='flex';
+    });
+    $('reviewClose').addEventListener('click',()=>{ $('reviewModal').style.display='none'; sfx.tap(); });
+    $('reviewModal').addEventListener('click',e=>{ if(e.target===$('reviewModal')){ $('reviewModal').style.display='none'; } });
     $('byeClose').addEventListener('click',()=>{ try{window.close();}catch(e){} toast('You can close this tab now 👋'); });
     return;
   }
