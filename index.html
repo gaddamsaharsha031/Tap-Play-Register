@@ -185,6 +185,10 @@
   .sc-input:focus{outline:none;border-color:var(--primary);}
   .sc-input.price{max-width:110px;}
   .sc-input.err{border-color:#e04848;}
+  .star{font-size:2.1rem;color:#3a4358;cursor:pointer;transition:transform .1s,color .1s;background:none;border:none;padding:2px 6px;}
+  .star.on{color:#ffc531;}
+  .star:active{transform:scale(1.25);}
+  #starRow,.star-row{display:flex;justify-content:center;gap:2px;margin:10px 0 4px;}
   .shelf{display:none;}
   .shelf-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#1e2637;border:2px solid transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .3s,box-shadow .3s;}
   .shelf-chip:active{cursor:grabbing;}
@@ -342,10 +346,6 @@
       </div>
       <div id="pendingRow" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
     </div>
-    <div>
-      <div style="font-weight:800;font-size:.9rem;margin-bottom:8px;color:var(--muted);">🛍️ Bags — tap to choose where items go</div>
-      <div class="bags-row" id="bagsRow"></div>
-    </div>
     <div class="bag-items" id="bagItems"></div>
     <div class="sc-total"><span>Bag Total</span><span id="bagTotal">$0.00</span></div>
     <div class="sc-actions">
@@ -476,6 +476,14 @@
       <div class="success-circle">✓</div>
       <div style="font-size:1.5rem;font-weight:900;margin-top:10px;">Payment Successful</div>
       <div class="amt" id="termPaidAmt" style="font-size:2.4rem;font-weight:900;color:var(--green);margin-top:8px;">$0.00</div>
+      <div class="star-row" id="termStarRow">
+        <button class="star" data-v="1">★</button>
+        <button class="star" data-v="2">★</button>
+        <button class="star" data-v="3">★</button>
+        <button class="star" data-v="4">★</button>
+        <button class="star" data-v="5">★</button>
+      </div>
+      <div id="termStarMsg" style="color:var(--muted);font-size:.85rem;min-height:1.2em;"></div>
       <button class="btn btn-green" id="termPaidDone" style="margin-top:16px;">Done ✅</button>
     </div>
     <div id="paidView" style="display:none;text-align:center;padding:16px 0 8px;">
@@ -483,6 +491,14 @@
       <div style="font-size:1.5rem;font-weight:900;margin-top:6px;">Thank You For Shopping!</div>
       <div class="amt" style="font-size:2.4rem;font-weight:900;color:var(--primary);margin-top:8px;">$0.00</div>
       <div style="color:var(--muted);font-size:.9rem;margin-top:6px;">Paid — have a great day! 🛍️</div>
+      <div id="starRow">
+        <button class="star" data-v="1">★</button>
+        <button class="star" data-v="2">★</button>
+        <button class="star" data-v="3">★</button>
+        <button class="star" data-v="4">★</button>
+        <button class="star" data-v="5">★</button>
+      </div>
+      <div id="starMsg" style="color:var(--muted);font-size:.85rem;min-height:1.2em;"></div>
       <button class="btn btn-green" id="paidDoneBtn" style="margin-top:16px;">Done ✅</button>
     </div>
     <div id="paidBanner" style="display:none;margin-top:14px;background:#0f2e1c;border:2px solid #22c55e;color:#4ade80;font-weight:800;padding:12px 18px;border-radius:14px;font-size:1.05rem;animation:popIn .3s ease;">✅ Payment received!</div>
@@ -1009,7 +1025,7 @@
   $('confirmBtn').addEventListener('click',()=>{ if(scMode){scPay();return;} openPayment(); });
 
   /* ---------- Self Checkout (Target-style scanner + bags) ---------- */
-  let scMode=false, bags=[[],[],[],[]], activeBag=0;
+  let scMode=false, bags=[[]], activeBag=0;
   function setSCMode(on){
     scMode=on;
     $('selfCheckout').classList.toggle('show',on);
@@ -1089,23 +1105,13 @@
   function bagCount(i){return bags[i].reduce((s,it)=>s+it.qty,0);}
   function bagTotal(){return bags.flat().reduce((s,it)=>s+it.price*it.qty,0);}
   function renderBags(){
-    const row=$('bagsRow'); row.innerHTML='';
-    for(let i=0;i<4;i++){
-      const b=document.createElement('div');
-      b.className='bag-slot'+(i===activeBag?' active':'');
-      const first=bags[i].find(it=>it.img);
-      const thumb=first?'<img class="bag-thumb" src="'+esc(first.img)+'" onerror="this.remove()">':'<div class="bag-emoji">🛍️</div>';
-      b.innerHTML=thumb+'<div class="bag-label">Bag '+(i+1)+'</div>'+(bagCount(i)?'<div class="bag-count">'+bagCount(i)+'</div>':'');
-      b.addEventListener('click',()=>{activeBag=i;sfx.tap();renderBags();renderBagItems();});
-      row.appendChild(b);
-    }
     $('bagTotal').textContent=money(bagTotal());
     renderBagItems();
   }
   function renderBagItems(){
     const box=$('bagItems'); box.innerHTML='';
-    const items=bags[activeBag];
-    if(!items.length){ box.innerHTML='<div style="text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem;">Bag '+(activeBag+1)+' is empty — scan or add items 🛍️</div>'; return; }
+    const items=bags[0];
+    if(!items.length){ box.innerHTML='<div style="text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem;">Your bag is empty — scan or add items 🛍️</div>'; return; }
     items.forEach((it,idx)=>{
       const row=document.createElement('div');
       row.className='bag-item';
@@ -1117,16 +1123,16 @@
       box.appendChild(row);
     });
     box.querySelectorAll('.bi-del').forEach(btn=>btn.addEventListener('click',()=>{
-      bags[activeBag].splice(parseInt(btn.dataset.idx,10),1);
+      bags[0].splice(parseInt(btn.dataset.idx,10),1);
       sfx.remove(); renderBags();
     }));
   }
   function addToBag(item){
-    const existing=bags[activeBag].find(i=>i.name===item.name&&i.price===item.price);
+    const existing=bags[0].find(i=>i.name===item.name&&i.price===item.price);
     if(existing) existing.qty+=item.qty||1;
-    else bags[activeBag].push(item);
+    else bags[0].push(item);
     sfx.add(); vibrate(40); renderBags();
-    toast('🛍️ Added to Bag '+(activeBag+1)+'!');
+    toast('🛍️ Added to bag!');
   }
   /* ---------- Shelf: drag items onto scanner ---------- */
   function renderShelf(){
@@ -1185,7 +1191,7 @@
       const ex=cart.find(i=>i.name===it.name&&i.price===it.price);
       if(ex) ex.qty+=it.qty||1; else cart.push({...it});
     });
-    bags=[[],[],[],[]]; activeBag=0; pendingItems=[]; renderPending();
+    bags=[[]]; activeBag=0; pendingItems=[]; renderPending();
     renderCart(); renderBags();
     openPayment();
   }
@@ -1363,6 +1369,20 @@
     successChime(); sfx.fanfare(); vibrate(80);
   }
   function stopPayWatch(){ clearInterval(payPoll); payPoll=null; if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} $('paidBanner').style.display='none'; }
+  function setupStars(rowId,msgId){
+    const row=$(rowId); if(!row)return;
+    const msg=$(msgId);
+    row.querySelectorAll('.star').forEach(star=>{
+      star.addEventListener('click',()=>{
+        const v=parseInt(star.dataset.v,10);
+        row.querySelectorAll('.star').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.v,10)<=v));
+        if(msg) msg.textContent=v===5?'⭐⭐⭐⭐⭐ Thank you!':v>=4?'Thanks for the '+v+' stars!':'We\'ll do better!';
+        sfx.tap();
+      });
+    });
+  }
+  setupStars('starRow','starMsg');
+  setupStars('termStarRow','termStarMsg');
   $('paidDoneBtn').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrClose').addEventListener('click',()=>{stopPayWatch();$('qrOverlay').classList.remove('show');sfx.tap();});
   $('qrNewOrder').addEventListener('click',()=>{stopPayWatch();resetAll();});
