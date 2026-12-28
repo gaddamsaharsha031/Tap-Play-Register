@@ -155,6 +155,33 @@
   .term-total small{display:block;color:var(--muted);font-size:.8rem;font-weight:600;margin-top:2px;}
   .success-circle{width:86px;height:86px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:8px auto 0;font-size:2.6rem;color:#fff;animation:popIn .45s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 8px rgba(34,197,94,.15);}
 
+  /* ============ PRODUCT IMAGES ============ */
+  .cart-img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#1e2637;}
+  .bag-thumb{width:26px;height:26px;border-radius:7px;object-fit:cover;}
+  #productImgPreview{width:64px;height:64px;border-radius:14px;object-fit:cover;margin:0 auto 8px;display:none;background:#1e2637;}
+
+  /* ============ SELF CHECKOUT ============ */
+  #selfCheckout{display:none;flex:1;flex-direction:column;padding:14px;gap:12px;overflow-y:auto;}
+  #selfCheckout.show{display:flex;}
+  .sc-scanner{background:#0f1420;border:2px solid #232c44;border-radius:18px;padding:18px;text-align:center;}
+  .sc-scanner .scan-line{height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--primary),transparent);margin:12px auto 0;max-width:220px;animation:scanMove 1.6s ease-in-out infinite;}
+  @keyframes scanMove{0%,100%{opacity:.4;transform:scaleX(.6)}50%{opacity:1;transform:scaleX(1)}}
+  .bags-row{display:flex;gap:10px;justify-content:center;}
+  .bag-slot{width:74px;padding:10px 4px;border-radius:16px;background:#1e2637;border:2px solid transparent;text-align:center;cursor:pointer;transition:all .15s;position:relative;}
+  .bag-slot.active{border-color:var(--primary);background:#2b3a5e;transform:translateY(-4px);box-shadow:0 6px 16px rgba(79,124,255,.25);}
+  .bag-slot .bag-emoji{font-size:1.9rem;}
+  .bag-slot .bag-count{position:absolute;top:-6px;right:-4px;background:var(--primary);color:#fff;font-size:.72rem;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+  .bag-slot .bag-label{font-size:.68rem;color:var(--muted);font-weight:700;margin-top:4px;}
+  .bag-items{background:var(--card);border:1px solid #232c44;border-radius:18px;padding:10px 14px;flex:1;overflow-y:auto;min-height:120px;}
+  .bag-item{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #1c2333;}
+  .bag-item:last-child{border-bottom:none;}
+  .bag-item .bi-name{flex:1;font-weight:700;font-size:.92rem;}
+  .bag-item .bi-price{font-weight:800;color:var(--primary);}
+  .bag-item .bi-del{background:none;border:none;color:#e04848;font-size:1rem;padding:4px 8px;}
+  .sc-total{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid #232c44;border-radius:16px;padding:14px 18px;font-size:1.3rem;font-weight:900;}
+  .sc-actions{display:flex;gap:10px;}
+  .sc-actions .btn{flex:1;}
+
   /* ============ PRINT ============ */
   #printSheet{display:none;}
   /* Real product-label size: ~1.47in x 1.02in (37.29mm x 25.93mm) */
@@ -260,13 +287,14 @@
       <input id="shopName" class="subtitle" maxlength="30" placeholder="Tap to name your shop…" aria-label="Shop name">
     </div>
     <div class="header-btns">
+      <button id="scBtn" class="btn btn-primary btn-small">🛒 Checkout</button>
       <button id="refreshBtn" class="btn btn-secondary btn-small" title="Refresh">🔄</button>
       <button id="historyBtn" class="btn btn-secondary btn-small">🧾 Orders</button>
       <button id="printBarcodesBtn" class="btn btn-secondary btn-small">🏷️ Barcodes</button>
     </div>
   </header>
 
-  <main>
+  <main id="posMain">
     <div id="scannerPanel">
       <div id="scannerHeader">
         <span class="title">📷 Scan a barcode</span>
@@ -286,6 +314,26 @@
 
     <ul id="cartList"></ul>
   </main>
+
+  <div id="selfCheckout">
+    <div class="sc-scanner">
+      <div style="font-size:2rem;">📷</div>
+      <div style="font-weight:800;margin-top:6px;">Self-Checkout Scanner</div>
+      <div style="color:var(--muted);font-size:.85rem;margin-top:4px;">Scan items over the scanner — like the checkout lanes at Target</div>
+      <div class="scan-line"></div>
+      <button class="btn btn-primary" id="scScanBtn" style="width:100%;margin-top:14px;">📷 Scan Item</button>
+    </div>
+    <div>
+      <div style="font-weight:800;font-size:.9rem;margin-bottom:8px;color:var(--muted);">🛍️ Bags — tap to choose where items go</div>
+      <div class="bags-row" id="bagsRow"></div>
+    </div>
+    <div class="bag-items" id="bagItems"></div>
+    <div class="sc-total"><span>Bag Total</span><span id="bagTotal">$0.00</span></div>
+    <div class="sc-actions">
+      <button class="btn btn-secondary" id="scManualBtn">✏️ Add Manually</button>
+      <button class="btn btn-green" id="scPayBtn">💳 Checkout &amp; Pay</button>
+    </div>
+  </div>
 
   <div id="totalBar">
     <span id="totalLabel">Order Total</span>
@@ -344,6 +392,7 @@
   <div class="modal">
     <h2 id="productModalTitle">✨ New Item</h2>
     <div class="sub" id="productModalSub">Give it a name and a price</div>
+    <img id="productImgPreview" alt="">
     <label for="barcodeInput">Barcode # (optional)</label>
     <input id="barcodeInput" type="text" inputmode="numeric" placeholder="Type barcode number…" autocomplete="off">
     <label>Emoji</label>
@@ -366,11 +415,10 @@
     <h2 id="qrTitle">🎉 Order Ready!</h2>
     <div class="sub" id="qrSub">Customer scans this with their phone camera</div>
     <div class="pay-tabs" id="payTabs">
-      <button class="pay-tab active" data-tab="qr">📱 QR Code</button>
+      <button class="pay-tab active" data-tab="phone">📱 Phone</button>
       <button class="pay-tab" data-tab="card">💳 Card</button>
-      <button class="pay-tab" data-tab="phone">📲 Phone</button>
     </div>
-    <div id="tabQR">
+    <div id="tabPhone">
       <div id="qrBox"></div>
       <div class="qr-tip">💡 Point the iPhone camera at the code, then tap the notification</div>
     </div>
@@ -403,37 +451,6 @@
         </div>
         <div class="term-total"><span id="termTotal">$0.00</span><small id="termTipNote"></small></div>
         <button class="btn btn-green" id="completePayBtn" style="width:100%;">Complete transaction</button>
-      </div>
-    </div>
-    <div id="tabPhone" style="display:none;">
-      <div id="phoneStep1">
-        <div class="terminal">
-          <div class="contactless" id="clPhone">
-            <svg viewBox="0 0 64 64" fill="none" stroke="#4f7cff" stroke-width="4" stroke-linecap="round">
-              <path d="M12 24a22 22 0 0 1 0 16"/><path d="M20 17a32 32 0 0 1 0 30"/><path d="M28 10a42 42 0 0 1 0 44"/>
-              <circle cx="44" cy="32" r="4" fill="#4f7cff" stroke="none"/>
-            </svg>
-          </div>
-          <div class="swipe-item drag-item" id="dragPhone">📱</div>
-          <div class="swipe-label">Drag the phone up to the contactless symbol</div>
-        </div>
-      </div>
-      <div id="phoneStep2" style="display:none;">
-        <span class="field-label">✍️ Signature</span>
-        <canvas id="sigPad2"></canvas>
-        <button id="sigClear2">Clear</button>
-        <button class="btn btn-primary" id="sigNextBtn2" style="width:100%;margin-top:14px;">Continue →</button>
-      </div>
-      <div id="phoneStep3" style="display:none;">
-        <span class="field-label">💵 Tip</span>
-        <div class="tip-row" id="tipRow2">
-          <button data-tip="0" class="sel">No tip</button>
-          <button data-tip="15">15%</button>
-          <button data-tip="20">20%</button>
-          <button data-tip="25">25%</button>
-        </div>
-        <div class="term-total"><span id="termTotal2">$0.00</span><small id="termTipNote2"></small></div>
-        <button class="btn btn-green" id="completePayBtn2" style="width:100%;">Complete transaction</button>
       </div>
     </div>
     <div id="termPaidView" style="display:none;text-align:center;padding:16px 0 8px;">
@@ -715,7 +732,7 @@
       const li=document.createElement('li');
       li.className='cart-item';
       li.innerHTML=
-        '<div class="cart-emoji">'+esc(item.emoji||'🛍️')+'</div>'+
+        (item.img?'<img class="cart-img" src="'+esc(item.img)+'" alt="" onerror="this.outerHTML=\'<div class=cart-emoji>\'+(\'🛍️\')+\'</div>\'">':'<div class="cart-emoji">'+esc(item.emoji||'🛍️')+'</div>')+
         '<div class="cart-info"><div class="cart-name">'+esc(item.name)+'</div>'+
         '<div class="cart-unit">'+money(item.price)+' each</div></div>'+
         '<div class="qty-stepper">'+
@@ -742,7 +759,7 @@
 
   /* ---------- Product modal ---------- */
   const EMOJIS=['🧸','🍎','🍕','🍦','🚗','🧃','🍪','🎈','📚','🧩','🍩','⚽','🪁','🍿','🧁','🎮'];
-  let pendingBarcode=null, selectedEmoji='🛍️';
+  let pendingBarcode=null, selectedEmoji='🛍️', pendingImg=null;
   const emojiRow=$('emojiRow');
   EMOJIS.forEach(em=>{
     const b=document.createElement('button');
@@ -766,6 +783,9 @@
 
   function openProductModal(prefill){
     pendingBarcode=prefill?prefill.code:null;
+    pendingImg=prefill&&prefill.img?prefill.img:null;
+    const pv=$('productImgPreview');
+    if(pendingImg){pv.src=pendingImg;pv.style.display='block';pv.onerror=function(){pv.style.display='none';};}else{pv.style.display='none';pv.removeAttribute('src');}
     $('productModalTitle').textContent=prefill?'📦 Scanned Item':'✨ New Item';
     $('productModalSub').textContent=prefill?'Check the details & add it':'Give it a name and a price';
     selectedEmoji='🛍️';
@@ -788,11 +808,17 @@
     $('productNameInput').classList.toggle('err',!nameOk);
     $('productPriceInput').classList.toggle('err',!priceOk);
     if(!nameOk||!priceOk){ sfx.error(); return; }
-    const existing=cart.find(i=>i.name===name&&i.price===Math.round(price*100)/100);
-    if(existing){ existing.qty++; }
-    else cart.push({name,price:Math.round(price*100)/100,qty:1,emoji:selectedEmoji});
+    const itemImg=pendingImg||(pendingBarcode&&barcodeMap[pendingBarcode]&&barcodeMap[pendingBarcode].img)||null;
+    const newItem={name,price:Math.round(price*100)/100,qty:1,emoji:selectedEmoji,img:itemImg};
+    if(scMode){
+      addToBag(newItem);
+    }else{
+      const existing=cart.find(i=>i.name===name&&i.price===newItem.price);
+      if(existing){ existing.qty++; }
+      else cart.push(newItem);
+    }
     if(pendingBarcode){
-      barcodeMap[pendingBarcode]={name,price:Math.round(price*100)/100,emoji:selectedEmoji};
+      barcodeMap[pendingBarcode]={name,price:Math.round(price*100)/100,emoji:selectedEmoji,img:itemImg};
       save(LS.bc,barcodeMap);
     }
     sfx.add(); vibrate(40);
@@ -806,6 +832,9 @@
     const known=barcodeMap[code];
     if(known){
       sfx.scan(); vibrate(40);
+      pendingImg=known.img||null;
+      const pv=$('productImgPreview');
+      if(pendingImg){pv.src=pendingImg;pv.style.display='block';pv.onerror=function(){pv.style.display='none';};}else{pv.style.display='none';}
       $('productNameInput').value=known.name;
       $('productPriceInput').value=known.price.toFixed(2);
       selectedEmoji=known.emoji||'🛍️';
@@ -853,7 +882,7 @@
     sfx.scan(); vibrate(60);
     const known=barcodeMap[code];
     if(known){
-      openProductModal({code:code,name:known.name,price:known.price,emoji:known.emoji});
+      openProductModal({code:code,name:known.name,price:known.price,emoji:known.emoji,img:known.img});
       return;
     }
     openProductModal({code:code,name:'',price:0});
@@ -861,6 +890,7 @@
       if(p&&(p.name||p.price)&&$('productModal').classList.contains('show')&&$('barcodeInput').value.trim()===code){
         if(p.name){ $('productNameInput').value=p.name; $('productNameInput').classList.remove('err'); }
         if(p.price){ $('productPriceInput').value=p.price.toFixed(2); $('productPriceInput').classList.remove('err'); }
+        if(p.img){ pendingImg=p.img; const pv=$('productImgPreview'); pv.src=p.img; pv.style.display='block'; pv.onerror=function(){pv.style.display='none';}; }
         if(p.name||p.price) toast('🔍 Auto-filled: '+(p.name||'item')+(p.price?' — $'+p.price.toFixed(2):'')+' (check & tap Add)');
       }
     });
@@ -869,11 +899,14 @@
   const GEMINI_KEY='';
 
   async function lookupProduct(code){
-    const out={name:null,price:null};
+    const out={name:null,price:null,img:null};
     try{
-      const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(code)+'.json?fields=product_name');
+      const r=await fetch('https://world.openfoodfacts.org/api/v0/product/'+encodeURIComponent(code)+'.json?fields=product_name,image_front_url,image_url');
       const j=await r.json();
-      if(j.status===1&&j.product&&j.product.product_name) out.name=j.product.product_name.trim();
+      if(j.status===1&&j.product){
+        if(j.product.product_name) out.name=j.product.product_name.trim();
+        out.img=j.product.image_front_url||j.product.image_url||null;
+      }
     }catch(e){}
     try{
       const r2=await fetch('https://prices.openfoodfacts.org/api/v1/prices?product_code='+encodeURIComponent(code)+'&size=5&order_by=-date');
@@ -887,6 +920,7 @@
       const item=(j3.items||[])[0];
       if(item){
         if(!out.name&&item.title) out.name=item.title.trim();
+        if(!out.img&&item.images&&item.images.length) out.img=item.images[0];
         if(!out.price){
           const prices=(item.offers||[]).map(o=>parseFloat(o.price)).filter(p=>p>0);
           if(prices.length) out.price=Math.min(...prices);
@@ -933,7 +967,7 @@
   });
 
   /* ---------- Confirm -> QR ---------- */
-  $('confirmBtn').addEventListener('click',()=>{
+  function openPayment(){
     if(!cart.length)return;
     const shop=shopInput.value.trim()||'My Shop';
     const items=cart.map(i=>({name:i.name,price:i.price,qty:i.qty}));
@@ -954,7 +988,79 @@
     $('qrOverlay').classList.add('show');
     sfx.chaChing();
     watchPayment(oid,total());
-  });
+  }
+  $('confirmBtn').addEventListener('click',()=>{ if(scMode){scPay();return;} openPayment(); });
+
+  /* ---------- Self Checkout (Target-style scanner + bags) ---------- */
+  let scMode=false, bags=[[],[],[],[]], activeBag=0;
+  function setSCMode(on){
+    scMode=on;
+    $('selfCheckout').classList.toggle('show',on);
+    $('posMain').style.display=on?'none':'block';
+    $('totalBar').style.display=on?'none':'flex';
+    ['scanBtn','manualFab','confirmBtn'].forEach(id=>{const el=$(id);if(el)el.style.display=on?'none':'';});
+    if(on) renderBags();
+    sfx.tap();
+  }
+  $('scBtn').addEventListener('click',()=>setSCMode(!scMode));
+  $('scScanBtn').addEventListener('click',()=>{ $('scanBtn').classList.remove('pulse'); startScanner(); });
+  $('scManualBtn').addEventListener('click',()=>{ sfx.tap(); openProductModal(null); });
+
+  function bagCount(i){return bags[i].reduce((s,it)=>s+it.qty,0);}
+  function bagTotal(){return bags.flat().reduce((s,it)=>s+it.price*it.qty,0);}
+  function renderBags(){
+    const row=$('bagsRow'); row.innerHTML='';
+    for(let i=0;i<4;i++){
+      const b=document.createElement('div');
+      b.className='bag-slot'+(i===activeBag?' active':'');
+      const first=bags[i].find(it=>it.img);
+      const thumb=first?'<img class="bag-thumb" src="'+esc(first.img)+'" onerror="this.remove()">':'<div class="bag-emoji">🛍️</div>';
+      b.innerHTML=thumb+'<div class="bag-label">Bag '+(i+1)+'</div>'+(bagCount(i)?'<div class="bag-count">'+bagCount(i)+'</div>':'');
+      b.addEventListener('click',()=>{activeBag=i;sfx.tap();renderBags();renderBagItems();});
+      row.appendChild(b);
+    }
+    $('bagTotal').textContent=money(bagTotal());
+    renderBagItems();
+  }
+  function renderBagItems(){
+    const box=$('bagItems'); box.innerHTML='';
+    const items=bags[activeBag];
+    if(!items.length){ box.innerHTML='<div style="text-align:center;color:var(--muted);padding:30px 10px;font-size:.9rem;">Bag '+(activeBag+1)+' is empty — scan or add items 🛍️</div>'; return; }
+    items.forEach((it,idx)=>{
+      const row=document.createElement('div');
+      row.className='bag-item';
+      row.innerHTML=
+        (it.img?'<img class="cart-img" src="'+esc(it.img)+'" onerror="this.outerHTML=\'<div class=cart-emoji>🛍️</div>\'">':'<div class="cart-emoji" style="width:42px;height:42px;border-radius:10px;background:#1e2637;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">'+esc(it.emoji||'🛍️')+'</div>')+
+        '<div class="bi-name">'+(it.qty>1?'<span style="color:var(--muted);font-size:.8rem;">'+it.qty+'× </span>':'')+esc(it.name)+'</div>'+
+        '<div class="bi-price">'+money(it.price*it.qty)+'</div>'+
+        '<button class="bi-del" data-idx="'+idx+'">✕</button>';
+      box.appendChild(row);
+    });
+    box.querySelectorAll('.bi-del').forEach(btn=>btn.addEventListener('click',()=>{
+      bags[activeBag].splice(parseInt(btn.dataset.idx,10),1);
+      sfx.remove(); renderBags();
+    }));
+  }
+  function addToBag(item){
+    const existing=bags[activeBag].find(i=>i.name===item.name&&i.price===item.price);
+    if(existing) existing.qty+=item.qty||1;
+    else bags[activeBag].push(item);
+    sfx.add(); vibrate(40); renderBags();
+    toast('🛍️ Added to Bag '+(activeBag+1)+'!');
+  }
+  function scPay(){
+    const all=bags.flat();
+    if(!all.length){ toast('🛍️ Your bags are empty!'); return; }
+    cart=[];
+    all.forEach(it=>{
+      const ex=cart.find(i=>i.name===it.name&&i.price===it.price);
+      if(ex) ex.qty+=it.qty||1; else cart.push({...it});
+    });
+    bags=[[],[],[],[]]; activeBag=0;
+    renderCart(); renderBags();
+    openPayment();
+  }
+  $('scPayBtn').addEventListener('click',scPay);
 
   let payPoll=null,payES=null,payStreamCtrl=null,pendingTotal=0,orderSubtotal=0,tipPct=0;
   function resetQrView(){
@@ -967,32 +1073,28 @@
     $('paidBanner').style.display='none';
     $('termPaidView').style.display='none';
     $('payTabs').style.display='flex';
-    $('tabQR').style.display='block';
+    $('tabPhone').style.display='block';
     $('tabCard').style.display='none';
-    $('tabPhone').style.display='none';
-    resetTermSteps('card'); resetTermSteps('phone');
-    document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='qr'));
+    resetTermSteps();
+    document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='phone'));
     tipPct=0;
     ['tipRow','tipRow2'].forEach(id=>{const row=$(id);if(row)row.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.tip==='0'));});
     updateTermTotals();
   }
 
   /* ---------- Payment tabs / terminal ---------- */
-  function resetTermSteps(which){
-    const p=which==='card'?'card':'phone';
-    $(p+'Step1').style.display='block';
-    $(p+'Step2').style.display='none';
-    $(p+'Step3').style.display='none';
-    const item=$(p==='card'?'dragCard':'dragPhone');
+  function resetTermSteps(){
+    $('cardStep1').style.display='block';
+    $('cardStep2').style.display='none';
+    $('cardStep3').style.display='none';
+    const item=$('dragCard');
     item.style.transform='translate(0,0)'; item.style.opacity='1';
   }
   function switchPayTab(tab){
     document.querySelectorAll('.pay-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
-    $('tabQR').style.display=tab==='qr'?'block':'none';
-    $('tabCard').style.display=tab==='card'?'block':'none';
     $('tabPhone').style.display=tab==='phone'?'block':'none';
-    if(tab==='card'){ resetTermSteps('card'); initSigPad($('sigPad'),$('sigClear')); }
-    if(tab==='phone'){ resetTermSteps('phone'); initSigPad($('sigPad2'),$('sigClear2')); }
+    $('tabCard').style.display=tab==='card'?'block':'none';
+    if(tab==='card'){ resetTermSteps(); initSigPad($('sigPad'),$('sigClear')); }
     updateTermTotals();
   }
   document.querySelectorAll('.pay-tab').forEach(b=>b.addEventListener('click',()=>{sfx.tap();switchPayTab(b.dataset.tab);}));
@@ -1029,9 +1131,7 @@
     item.addEventListener('pointercancel',end);
   }
   setupDrag('dragCard','clCard',()=>{ $('cardStep1').style.display='none'; $('cardStep2').style.display='block'; initSigPad($('sigPad'),$('sigClear')); });
-  setupDrag('dragPhone','clPhone',()=>{ $('phoneStep1').style.display='none'; $('phoneStep2').style.display='block'; initSigPad($('sigPad2'),$('sigClear2')); });
   $('sigNextBtn').addEventListener('click',()=>{sfx.tap();$('cardStep2').style.display='none';$('cardStep3').style.display='block';updateTermTotals();});
-  $('sigNextBtn2').addEventListener('click',()=>{sfx.tap();$('phoneStep2').style.display='none';$('phoneStep3').style.display='block';updateTermTotals();});
 
   function initSigPad(canvas,clearBtn){
     if(canvas.dataset.ready)return;
@@ -1077,13 +1177,12 @@
     const tip=orderSubtotal*tipPct/100;
     $('termPaidAmt').textContent=money(orderSubtotal+tip);
     $('payTabs').style.display='none';
-    $('tabQR').style.display='none'; $('tabCard').style.display='none'; $('tabPhone').style.display='none';
+    $('tabCard').style.display='none'; $('tabPhone').style.display='none';
     document.querySelector('#qrOverlay .qr-tip').style.display='none';
     document.querySelector('#qrOverlay .modal-actions').style.display='none';
     $('termPaidView').style.display='block';
   }
   $('completePayBtn').addEventListener('click',completeTerminal);
-  $('completePayBtn2').addEventListener('click',completeTerminal);
   $('termPaidDone').addEventListener('click',()=>{sfx.tap();resetAll();});
   function handleSignal(msg){
     if(msg==='paid'){ clearInterval(payPoll); if(payES){try{payES.close();}catch(e){} payES=null;} if(payStreamCtrl){try{payStreamCtrl.abort();}catch(e){} payStreamCtrl=null;} onRemotePaid(); return; }
